@@ -15,9 +15,9 @@ done
 if [ -z "$PY" ]; then
   echo ""
   echo "Passendes Python fehlt. Benötigt wird Python 3.13 (3.15 und neuer ist noch zu neu)."
-  echo "Bitte von https://www.python.org/downloads/latest/python3.13 den macOS-Installer laden,"
+  echo "Bitte von https://www.python.org/downloads/release/python-31317/ den macOS-Installer laden,"
   echo "installieren und diese Datei danach erneut doppelklicken."
-  open "https://www.python.org/downloads/latest/python3.13"
+  open "https://www.python.org/downloads/release/python-31317/"
   read -n 1 -s -r -p "Taste drücken zum Schließen …"
   exit 1
 fi

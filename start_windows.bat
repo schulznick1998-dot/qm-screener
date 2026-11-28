@@ -15,11 +15,11 @@ if not defined PY (
 if not defined PY (
   echo.
   echo Passendes Python fehlt. Benoetigt wird Python 3.13 ^(3.15 und neuer ist noch zu neu^).
-  echo Bitte den Installer fuer Python 3.13 laden: https://www.python.org/downloads/latest/python3.13
+  echo Bitte den Installer fuer Python 3.13 laden: https://www.python.org/downloads/release/python-31317/
   echo Unten auf der Seite: "Windows installer (64-bit)".
   echo WICHTIG: Im ersten Fenster des Installers unten den Haken bei "Add python.exe to PATH" setzen!
   echo Danach diese Datei erneut doppelklicken.
-  start "" "https://www.python.org/downloads/latest/python3.13"
+  start "" "https://www.python.org/downloads/release/python-31317/"
   pause
   exit /b 1
 )
