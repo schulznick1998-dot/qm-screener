@@ -1277,7 +1277,7 @@ const SHORTL={min_adr60_pct:'ADR 60T ≥',require_tight_d:'Enge Base Daily',requ
   require_ep:'Episodic Pivot',ep_min_gap_pct:'EP-Gap ≥',ep_min_rvol:'EP-Volumen ≥',ep_lookback_days:'EP in letzten',ep_min_days_ago:'EP frühestens vor',gap_short:'SHORT-Seite',
   require_above_ema21:'über EMA 21',require_above_ema50:'über EMA 50',require_trend_template:'Trend-Template',require_stage2:'Stage 2',require_rs_new_high:'RS-Linie Hoch',
   min_rvol:'rel. Volumen ≥',min_rel_1m:'1M vs. QQQ ≥',max_rs_line_from_high:'RS-Linie max. unter Hoch',require_ep_hold:'hält Gap-Tief',max_ep_from_high_pct:'max. unter Hoch seit Gap',
-  max_ipo_days:'IPO vor ≤',min_ipo_days:'IPO vor ≥',require_breakout_today:'Ausbruch heute',bo_min_close_pos:'Schluss oberer Teil ≥',bo_max_over_adr:'max. über Pivot',
+  max_rmv:'RMV ≤',hv_within:'Vol.-Rekord in letzten',max_ipo_days:'IPO vor ≤',min_ipo_days:'IPO vor ≥',require_breakout_today:'Ausbruch heute',bo_min_close_pos:'Schluss oberer Teil ≥',bo_max_over_adr:'max. über Pivot',
   max_industry_rank:'Top-Branchen',td_sectors:'Trichter Sektoren',td_industries:'je Branchen',td_stocks:'je Aktien',min_rev_yoy:'Umsatz ≥',require_rev_accel:'Umsatz beschleunigt',
   ui_only_setups:'nur Setups',require_ma_reclaim:'20er-Rückeroberung',require_power_play:'Power Play',require_base:'Base Pflicht'};
 const sl=m=>SHORTL[m.key]||m.label;
@@ -1422,7 +1422,7 @@ const FCAT=[
  ['Kurs & Liquidität',[['min_price',0,5],['min_dollar_vol',0,10e6],['min_avg_volume',0,500000],['min_adr_pct',0,4],['min_adr60_pct',0,3],['min_market_cap',0,300e6],['max_market_cap',0,10e9],['only_stocks',false,true]]],
  ['Gap & Vorbörse',[['gap_short',false,true],['min_gap_pct',0,5],['min_chg_open_pct',-100,1],['min_pm_gap_pct',0,4],['min_pm_volume',0,100000]]],
  ['Trend',[['require_above_sma50_f',false,true],['require_sma50_rising',false,true],['require_above_ema21',false,true],['require_above_ema50',false,true],['require_trend_template',false,true],['require_stage2',false,true]]],
- ['Momentum & Stärke',[['mom_top_pct',1,0.07],['min_rs_rating',0,80],['max_from_high_pct',100,10],['min_rel_1m',-100,5],['max_rs_line_from_high',0,3],['require_rs_new_high',false,true],['min_rvol',0,1.5]]],
+ ['Momentum & Stärke',[['mom_top_pct',1,0.07],['min_rs_rating',0,80],['max_from_high_pct',100,10],['min_rel_1m',-100,5],['max_rs_line_from_high',0,3],['require_rs_new_high',false,true],['min_rvol',0,1.5],['hv_within',0,1],['max_rmv',0,20]]],
  ['Muster & Einstiege',[['require_ep',false,true,['ep_min_gap_pct','ep_min_rvol','ep_lookback_days','ep_min_days_ago']],['require_ep_hold',false,true],['max_ep_from_high_pct',0,15],['max_ipo_days',0,250,['min_ipo_days']],['require_breakout_today',false,true,['bo_min_close_pos','bo_max_over_adr']],
    ['require_ma_reclaim',false,true,['reclaim_days','max_stop_adr']],['require_power_play',false,true,['pp_min_gain_pct','pp_max_days','pp_max_flag_pct']],
    ['require_base',false,true,['base_min_days','min_base_depth_pct']],
