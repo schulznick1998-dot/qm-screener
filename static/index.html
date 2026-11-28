@@ -174,14 +174,13 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .crumb .grow{flex:1}
 .crumb .hint{font-size:.76rem;color:var(--faint)}
 .gtbl td.l b{font-weight:600}
-.ttwrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 14px 10px}
-@media (max-width:900px){.ttwrap{grid-template-columns:1fr}}
+.ttwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:12px;padding:6px 14px 10px}
 .ttp{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .ttp .tth{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .ttp .tth b{font-size:.85rem;margin-right:auto}
 .ttp .tth button{padding:2px 9px;font-size:.74rem;border-radius:999px}
 .ttp .tth button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.ttr{display:grid;grid-template-columns:minmax(110px,150px) 1fr 62px 30px;gap:8px;align-items:center;font-size:.8rem;padding:2px 4px;border-radius:5px;cursor:pointer}
+.ttr{display:grid;grid-template-columns:150px minmax(120px,1fr) 62px 30px;gap:8px;align-items:center;font-size:.8rem;padding:2px 4px;border-radius:5px;cursor:pointer}
 .ttr:hover,.ttr.on{background:var(--accent-soft)}
 .ttr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ttr .bx{position:relative;height:12px}
@@ -506,7 +505,7 @@ try{VIEW=localStorage.getItem('qm_view')||'ou';}catch(e){}
 const visCols=()=>COLS.filter(c=>(VIEW==='all'||c.in==='*'||c.in.split(' ').includes(VIEW))&&(!c.show||c.show()));
 function tabs(){
   $('#tabs').innerHTML=VIEWS.map(([k,t])=>`<button type="button" data-v="${k}" class="${k===VIEW?'on':''}">${t}${k==='fok'?` <span class="fa" id="fokn">${Object.keys(FOK).length||''}</span>`:''}</button>`).join('')
-    +'<span class="counts" id="counts"></span><a href="#" id="rsSave" title="Die angezeigte Liste als heutige RS-Liste speichern. Spalte RS× zählt dann, wie oft eine Aktie in den letzten 10 Listen war">RS-Liste speichern</a><a href="#" id="tvx" title="Angezeigte Liste als TradingView-Watchlist (.txt). In TradingView: Watchlist-Menü → Liste importieren">TradingView-Liste ↓</a><a href="/api/export.csv" id="csv" title="Alle Kennzahlen als CSV, z. B. zum Abgleich mit TradingView">CSV-Export</a>';
+    +'<span class="counts" id="counts"></span><a href="#" id="rsSave" title="Die angezeigte Liste als heutige RS-Liste speichern. Spalte RS× zählt dann, wie oft eine Aktie in den letzten 10 Listen war">RS-Liste ＋</a><a href="#" id="tvx" title="Angezeigte Liste als TradingView-Watchlist (.txt). In TradingView: Watchlist-Menü → Liste importieren">TradingView-Liste ↓</a><a href="/api/export.csv" id="csv" title="Alle Kennzahlen als CSV, z. B. zum Abgleich mit TradingView">CSV-Export</a>';
   $('#tvx').onclick=e=>{e.preventDefault();exportTV();};
   $('#rsSave').onclick=e=>{e.preventDefault();saveRS();};
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{localStorage.setItem('qm_view',VIEW);}catch(e){}tabs();render();});
