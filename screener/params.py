@@ -60,6 +60,7 @@ class Params:
     ep_min_days_ago: int = 0            # EP frühestens vor X Tagen (Delayed EP, 0 = auch heute)
     require_ep_hold: bool = False       # Kurs hält das Tief des Gap-Tages
     max_ep_from_high_pct: float = 0.0   # Kurs höchstens X % unter dem Hoch seit dem Gap (0 = aus)
+    max_rmv: float = 0.0                # RMV (15 T) höchstens X, 0 = so eng wie lange nicht (0 = aus)
     max_ipo_days: int = 0               # Börsengang vor höchstens X Handelstagen (0 = aus)
     min_ipo_days: int = 0               # … und vor mindestens X Handelstagen
     min_rel_1m: float = -100.0          # 1-Monats-Performance mind. X Prozentpunkte besser als der Marktampel-Index (-100 = aus)
@@ -146,6 +147,7 @@ SETTINGS_META = [
     ("mom_top_pct", "2 · Momentum", "Top-Anteil", "%", 100, 1, "Top X % beim Anstieg vom 1/3/6-Monats-Tief"),
     ("min_rs_rating", "2 · Momentum", "RS-Rating mindestens", "1–99", 1, 1, "0 = aus. Gewichtete 12-Monats-Performance gegen alle Aktien"),
     ("require_rs_new_high", "2 · Momentum", "RS-Linie auf 52-Wochen-Hoch", "", 1, None, "Kurs ÷ S&P 500 auf Jahreshoch"),
+    ("max_rmv", "2 · Momentum", "RMV höchstens", "", 1, 5, "Wie eng die letzten 3 Tage im Vergleich zu 15 Tagen sind. 0 = so eng wie lange nicht, 20 = sehr eng, 0 im Feld = aus"),
     ("max_from_high_pct", "2 · Momentum", "Max. unter 52-Wochen-Hoch", "%", 1, 5, "100 = aus"),
     ("require_trend_template", "2 · Momentum", "Minervini-Trend-Template", "", 1, None, "Kurs > 50 > 150 > 200, 200er steigend, ≥ 30 % über Tief, ≤ 25 % unter Hoch, RS ≥ 70"),
     ("require_ep", "3 · Episodic Pivot / Volumen", "Nur Episodic Pivots (heute)", "", 1, None, "Gap + Volumen-Explosion"),

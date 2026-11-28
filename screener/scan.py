@@ -433,6 +433,8 @@ def last_metrics(df: pd.DataFrame, p: Params, shares: dict | None = None, rs_ben
         elig &= out["rs_line_from_high"].fillna(999) <= p.max_rs_line_from_high
     if p.min_pm_volume > 0:
         elig &= out["pm_vol"].fillna(0) >= p.min_pm_volume
+    if p.max_rmv > 0:
+        elig &= out["rmv"].fillna(999) <= p.max_rmv
     if p.hv_within > 0:
         elig &= out["hv_days_ago"].fillna(99) <= p.hv_within - 1
     if p.require_breakout_today:
