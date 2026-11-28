@@ -1,5 +1,8 @@
 # Was ist neu? (neueste Version oben)
 
+## 2026.11.28.2
+- Windows: Der Screener hat sich direkt nach dem Start selbst beendet. Behoben.
+
 ## 2026.11.28.1
 - Windows: Der Screener startete nicht (Fehler „unsupported format character“). Behoben.
 

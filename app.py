@@ -715,13 +715,14 @@ def stop_old_screeners(port: int = 8765, verbose: bool = True) -> int:
     if os.name != "nt":
         return 0
     me = os.getpid()
-    ps = ("$r=@(); Get-CimInstance Win32_Process -Filter \"Name like 'python%%' or Name like 'py.exe'\" | "
-          "Where-Object { $_.CommandLine -match 'app\\.py' -and $_.ProcessId -ne %d } | "
+    parent = os.getppid()   # unter Windows startet .venv\Scripts\python.exe das echte Python als Kindprozess: den Starter nie beenden
+    ps = ("$me=@(%d,%d); $r=@(); Get-CimInstance Win32_Process -Filter \"Name like 'python%%' or Name like 'py.exe'\" | "
+          "Where-Object { $_.CommandLine -match 'app\\.py' -and $me -notcontains $_.ProcessId -and $me -notcontains $_.ParentProcessId } | "
           "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $r+=$_.ProcessId }; "
           "try { Get-NetTCPConnection -LocalPort %d -State Listen -ErrorAction Stop | ForEach-Object { "
           "$p=Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue; "
-          "if ($p -and $p.ProcessName -like 'py*' -and $p.Id -ne %d) { Stop-Process -Id $p.Id -Force; $r+=$p.Id } } } catch {}; "
-          "$r.Count") % (me, port, me)
+          "if ($p -and $p.ProcessName -like 'py*' -and $me -notcontains $p.Id) { Stop-Process -Id $p.Id -Force; $r+=$p.Id } } } catch {}; "
+          "$r.Count") % (me, parent, port)
     try:
         out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=30).stdout.strip()
         n = int(out.splitlines()[-1]) if out else 0
