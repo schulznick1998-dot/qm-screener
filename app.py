@@ -715,7 +715,7 @@ def stop_old_screeners(port: int = 8765, verbose: bool = True) -> int:
     if os.name != "nt":
         return 0
     me = os.getpid()
-    ps = ("$r=@(); Get-CimInstance Win32_Process -Filter \"Name like 'python%' or Name like 'py.exe'\" | "
+    ps = ("$r=@(); Get-CimInstance Win32_Process -Filter \"Name like 'python%%' or Name like 'py.exe'\" | "
           "Where-Object { $_.CommandLine -match 'app\\.py' -and $_.ProcessId -ne %d } | "
           "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $r+=$_.ProcessId }; "
           "try { Get-NetTCPConnection -LocalPort %d -State Listen -ErrorAction Stop | ForEach-Object { "
@@ -756,7 +756,10 @@ def main():
     print(f"Programmordner: {HERE}")
     _e = load_env(HERE)
     print("Schlüssel: " + (f"gefunden in {_e['_source']}" if _e.get("_source") else "NICHT gefunden (nur Demo möglich)"))
-    stop_old_screeners(a.port)
+    try:
+        stop_old_screeners(a.port)
+    except Exception as e:      # darf den Start nie verhindern
+        print("Hinweis: alte Screener konnten nicht geprüft werden:", e)
     # Beim Start sofort mit den vorhandenen Daten scannen (ohne Download), damit die Liste gleich da ist
     if a.demo or DF["df"] is not None:
         STATE.update(running=True, error=None, message="startet")

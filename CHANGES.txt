@@ -1,5 +1,8 @@
 # Was ist neu? (neueste Version oben)
 
+## 2026.11.28.1
+- Windows: Der Screener startete nicht (Fehler „unsupported format character“). Behoben.
+
 ## 2026.11.28
 - Neuer Tab „◆ Theme Tracker“: 32 Themen als feste, gleich gewichtete Aktienkörbe. Links Heute / seit Eröffnung / 1 Woche (mit Zähler „Tage in den Top 5“), rechts 1 Monat / 3 Monate / seit 1.1. Klick auf ein Thema zeigt seine Aktien.
 - Market Leadership: Mega Caps plus bis zu 3 Anführer aus den 5 stärksten Themen, ändert sich mit jedem Scan.
