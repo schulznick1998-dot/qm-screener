@@ -28,6 +28,7 @@ from screener.scan import chart_payload, check_rows, run_scan
 from screener import scan as S
 from screener import groups as G
 from screener import themes as TH
+from screener import tracker as TR
 from screener import journal as J
 from screener.env import save_values
 from screener import update as UPD
@@ -170,10 +171,19 @@ def _job(download: bool, scan: bool = True):
             STATE["themes"] = None
         for r in res["rows"]:
             r["themes"] = tmap.get(r["symbol"], [])
+        try:
+            STATE["tracker"] = TR.tracker(DF["df"], keep.get("lm"))
+        except Exception:
+            traceback.print_exc()
+            STATE["tracker"] = None
         if groups:
             try:
                 t = G.stock_table(DF["df"], groups, keep.get("lm"))
                 sec_t, ind_t = G.group_table(t, "sector"), G.group_table(t, "industry")
+                try:
+                    ind_t = ind_t.join(G.industry_rank_changes(DF["df"], t))
+                except Exception:
+                    traceback.print_exc()
                 def recs(frame, idx):
                     fr = frame.reset_index().rename(columns={"index": idx})
                     return json.loads(fr.to_json(orient="records", double_precision=2))
@@ -279,6 +289,11 @@ def get_groups():
     return JSONResponse(STATE.get("groups") or {"error": "Noch kein Scan mit Sektordaten. Bitte scannen."})
 
 
+@app.get("/api/tracker")
+def get_tracker():
+    return JSONResponse(STATE.get("tracker") or {"error": "Noch kein Scan. Bitte scannen."})
+
+
 @app.get("/api/themes")
 def get_themes():
     return JSONResponse(STATE.get("themes") or {"error": "Noch kein Scan. Bitte scannen."})
@@ -360,6 +375,52 @@ def _fokus() -> dict:
 def _fokus_save(d: dict):
     with open(FOKUS, "w", encoding="utf-8") as fh:
         json.dump(d, fh, indent=2, ensure_ascii=False)
+
+
+RSDIR = os.path.join(HERE, "data", "rslists")
+
+
+def _rs_lists(n: int = 10) -> list[tuple[str, list[str]]]:
+    if not os.path.isdir(RSDIR):
+        return []
+    files = sorted(f for f in os.listdir(RSDIR) if f.endswith(".json"))[-n:]
+    out = []
+    for f in files:
+        try:
+            with open(os.path.join(RSDIR, f), encoding="utf-8") as fh:
+                out.append((f[:-5], json.load(fh).get("symbols", [])))
+        except Exception:
+            pass
+    return out
+
+
+@app.get("/api/rslist")
+def get_rslist():
+    """Tägliche RS-Listen: an wie vielen der letzten 10 Listen war die Aktie dabei?"""
+    lists = _rs_lists(10)
+    cnt = {}
+    for _d, syms in lists:
+        for s in set(syms):
+            cnt[s] = cnt.get(s, 0) + 1
+    return {"dates": [d for d, _ in lists], "counts": cnt,
+            "today": lists[-1][1] if lists and lists[-1][0] == time.strftime("%Y-%m-%d") else []}
+
+
+@app.post("/api/rslist")
+async def save_rslist(req: Request):
+    body = await req.json()
+    syms = [str(s).upper() for s in body.get("symbols", []) if s][:300]
+    os.makedirs(RSDIR, exist_ok=True)
+    day = time.strftime("%Y-%m-%d")
+    path = os.path.join(RSDIR, day + ".json")
+    old = []
+    if os.path.exists(path) and body.get("add"):
+        with open(path, encoding="utf-8") as fh:
+            old = json.load(fh).get("symbols", [])
+    merged = list(dict.fromkeys(old + syms))
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"date": day, "symbols": merged}, fh)
+    return get_rslist() | {"saved": len(merged)}
 
 
 @app.get("/api/fokus")

@@ -179,6 +179,30 @@ def group_table(t: pd.DataFrame, key: str) -> pd.DataFrame:
     return out
 
 
+def industry_rank_changes(df: pd.DataFrame, t: pd.DataFrame, lags=(1, 5, 21, 63)) -> pd.DataFrame:
+    """Branchen-Rang (wie group_table: 1 Woche + 1 Monat, ab 5 Aktien) heute und vor 1/5/21/63 Tagen.
+    Spalten chg_<lag>: Plätze gewonnen (positiv = aufgestiegen)."""
+    C = df[df["symbol"].isin(t.index)].pivot_table(index="date", columns="symbol", values="close",
+                                                     aggfunc="last").sort_index()
+    ind = t["industry"].reindex(C.columns)
+    def rank_at(L):
+        if len(C) <= L + 22:
+            return None
+        last = C.iloc[-1 - L]
+        p1w = (last / C.iloc[-1 - L - 5] - 1).groupby(ind).median()
+        p1m = (last / C.iloc[-1 - L - 21] - 1).groupby(ind).median()
+        cnt = last.notna().groupby(ind).sum()
+        big = cnt >= 5
+        sc = (p1w[big].rank(pct=True) + p1m[big].rank(pct=True)) / 2
+        return sc.rank(ascending=False, method="min")
+    now = rank_at(0)
+    out = pd.DataFrame(index=now.index if now is not None else [])
+    for L in lags:
+        r = rank_at(L)
+        out[f"chg_{L}"] = (r.reindex(out.index) - now) if r is not None else np.nan
+    return out
+
+
 def market_cards(df: pd.DataFrame, symbols=("QQQ", "SPY", "DIA", "IWM")) -> list[dict]:
     names = {"QQQ": "NASDAQ 100", "SPY": "S&P 500", "DIA": "Dow Jones", "IWM": "Russell 2000"}
     out = []

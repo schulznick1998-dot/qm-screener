@@ -241,6 +241,48 @@ def last_metrics(df: pd.DataFrame, p: Params, shares: dict | None = None, rs_ben
         R = C[fresh].div(C[rs_bench], axis=0).iloc[-252:]
         rs_max = R.max()
         out["rs_new_high"] = (R.iloc[-1] >= rs_max * (1 - 1e-9)) & (R.count() >= 126)
+    # RS-Phase: RS-Linie über ihrem 21er EMA (wie Deepvue)
+    out["rs_phase"] = False
+    if rs_bench in C.columns:
+        Rf = C[fresh].div(C[rs_bench], axis=0)
+        out["rs_phase"] = (Rf.iloc[-1] > Rf.ewm(span=21, adjust=False).mean().iloc[-1]) & Rf.iloc[-30:].notna().all()
+    # Abstände zu den Durchschnitten (in % und in ADR)
+    e21 = C[fresh].ewm(span=21, adjust=False).mean().iloc[-1]
+    out["dist21_pct"] = (close / e21 - 1) * 100
+    out["dist21_adr"] = out["dist21_pct"] / out["adr_pct"]
+    out["dist50_adr"] = ((close / s50.iloc[-1] - 1) * 100) / out["adr_pct"]
+    # RMV (15 T): Spanne der letzten 3 Tage relativ zu den letzten 15 Tagen. 0 = so eng wie lange nicht
+    span3 = (H[fresh].rolling(3).max() - L[fresh].rolling(3).min()) / C[fresh]
+    w15 = span3.iloc[-15:]
+    lo15, hi15 = w15.min(), w15.max()
+    out["rmv"] = ((span3.iloc[-1] - lo15) / (hi15 - lo15) * 100).where((hi15 > lo15) & (w15.count() >= 15))
+    # AS-Rating 1 Monat: reine Performance 1 Monat als Rang 1–99 (nur Aktien)
+    if n > 22:
+        p1m = (close / C.iloc[-22][fresh] - 1) * 100
+        ref1 = np.sort(p1m[out["is_stock"] & p1m.notna()].values)
+        out["as_1m"] = np.where(p1m.notna(), np.clip(np.round(np.searchsorted(ref1, p1m.values, side="right") / max(1, len(ref1)) * 98 + 1), 1, 99), np.nan) if len(ref1) else np.nan
+    else:
+        out["as_1m"] = np.nan
+    # Kennzahlen: % vom Tagestief, Run Rate (Volumen ÷ Ø 20 T), Umschlag (Volumen ÷ Aktienanzahl)
+    out["from_lod_pct"] = (close / L.iloc[-1][fresh] - 1) * 100
+    out["run_rate"] = out["volume"] / V.iloc[-21:-1][fresh].mean() * 100 if n > 21 else np.nan
+    if shares:
+        out["turnover_pct"] = out["volume"] / pd.Series({s: shares.get(s) for s in fresh}, dtype=float) * 100
+    else:
+        out["turnover_pct"] = np.nan
+    # Volumen-Rekord: höchstes Volumen seit 1 Jahr bzw. seit IPO (wenn die Aktie kürzer gelistet ist)
+    Vf = V[fresh]
+    cnt = Vf.notna().cumsum()
+    rec = (Vf > Vf.rolling(252, min_periods=1).max().shift(1)) & (cnt >= 10)
+    last10 = rec.iloc[-10:]
+    hv_ago = pd.Series(np.nan, index=fresh)
+    for k in range(len(last10)):
+        hit = last10.iloc[-1 - k].fillna(False).astype(bool)
+        hv_ago = hv_ago.where(hv_ago.notna() | ~hit, float(k))
+    out["hv_days_ago"] = hv_ago
+    listed = Vf.notna().sum()
+    first_ok = Vf.apply(lambda c: c.first_valid_index())
+    out["hv_kind"] = np.where((listed < 252) & (first_ok > C.index[min(5, n - 1)]), "IPO", "1J")
     # 52 Wochen
     hi52 = H.iloc[-252:][fresh].max()
     lo52 = L.iloc[-252:][fresh].min()
@@ -391,6 +433,8 @@ def last_metrics(df: pd.DataFrame, p: Params, shares: dict | None = None, rs_ben
         elig &= out["rs_line_from_high"].fillna(999) <= p.max_rs_line_from_high
     if p.min_pm_volume > 0:
         elig &= out["pm_vol"].fillna(0) >= p.min_pm_volume
+    if p.hv_within > 0:
+        elig &= out["hv_days_ago"].fillna(99) <= p.hv_within - 1
     if p.require_breakout_today:
         elig &= out["close_pos"].fillna(0) >= p.bo_min_close_pos
     if p.require_ep:
@@ -592,6 +636,14 @@ def run_scan(df: pd.DataFrame, p: Params, progress=None, shares: dict | None = N
             "pm_gap_pct": _num(r.get("pm_gap_pct"), 1), "pm_vol_k": _num(r.get("pm_vol"), 0, 1e-3),
             "pm_price": _num(r.get("pm_price"), 2), "pm_time": r.get("pm_time") if isinstance(r.get("pm_time"), str) else None,
             "adr60_pct": _num(r.get("adr60_pct"), 2),
+            "rs_phase": bool(r.get("rs_phase")) if pd.notna(r.get("rs_phase")) else False,
+            "dist21_pct": _num(r.get("dist21_pct"), 1), "dist21_adr": _num(r.get("dist21_adr"), 1),
+            "dist50_adr": _num(r.get("dist50_adr"), 1), "rmv": _num(r.get("rmv"), 0),
+            "as_1m": int(r["as_1m"]) if pd.notna(r.get("as_1m")) else None,
+            "from_lod_pct": _num(r.get("from_lod_pct"), 1), "run_rate": _num(r.get("run_rate"), 0),
+            "turnover_pct": _num(r.get("turnover_pct"), 2),
+            "hv_days_ago": int(r["hv_days_ago"]) if pd.notna(r.get("hv_days_ago")) else None,
+            "hv_kind": r.get("hv_kind") if pd.notna(r.get("hv_days_ago")) else None,
             **d, **bo, **tb,
         })
     bench = df[df["symbol"] == p.benchmark]

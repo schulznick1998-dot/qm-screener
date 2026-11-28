@@ -23,6 +23,7 @@ class Params:
     min_rs_rating: float = 0.0          # 1–99 (0 = aus)
     max_from_high_pct: float = 100.0    # max. % unter dem 52-Wochen-Hoch (100 = aus)
     min_rvol: float = 0.0               # Volumen heute / Ø 50 Tage (0 = aus)
+    hv_within: int = 0                  # Volumen-Rekord (1 Jahr / seit IPO) in den letzten X Tagen (0 = aus)
     require_rs_new_high: bool = False   # RS-Linie auf 52-Wochen-Hoch
     require_trend_template: bool = False  # Minervini-Trend-Template
     require_ep: bool = False            # Episodic Pivot heute
@@ -151,6 +152,7 @@ SETTINGS_META = [
     ("ep_min_gap_pct", "3 · Episodic Pivot / Volumen", "Gap mindestens", "%", 1, 1, ""),
     ("ep_min_rvol", "3 · Episodic Pivot / Volumen", "Volumen mindestens", "× Ø 50 T", 1, 0.5, ""),
     ("ep_lookback_days", "3 · Episodic Pivot / Volumen", "EP in den letzten", "Tagen", 1, 1, "1 = nur heute. 5 = ganze Woche, gut fürs Wochenende"),
+    ("hv_within", "3 · Episodic Pivot / Volumen", "Volumen-Rekord in den letzten", "Tagen", 1, 1, "Höchstes Volumen seit 1 Jahr (oder seit IPO). 1 = heute, 0 = aus"),
     ("min_rvol", "3 · Episodic Pivot / Volumen", "RVOL mindestens (alle Scans)", "×", 1, 0.5, "Volumen heute ÷ Ø 50 Tage. 0 = aus"),
     ("min_rev_yoy", "3 · Episodic Pivot / Volumen", "Umsatzwachstum mindestens", "% YoY", 1, 5, "0 = aus. Nur Aktien mit SEC-Daten bleiben übrig"),
     ("require_rev_accel", "3 · Episodic Pivot / Volumen", "Umsatzwachstum beschleunigt", "", 1, None, "Letztes Quartal stärker als das davor"),
@@ -344,6 +346,17 @@ PRESETS = {
             ("Filter", "RS-Rating ≥ 95 (Top 5 % des Marktes), höchstens 15 % unter dem 52W-Hoch, Schlusskurs über EMA 21, ADR ≥ 2,5 %, Ø Dollar-Volumen ≥ 10 Mio. $, Kurs ≥ 5 $."),
             ("Achte auf", "Aktien, die zusätzlich in einem anderen Scan auftauchen (enge Base, RS in der Korrektur, Power Play). Leader + Setup = Kandidat."),
             ("Gut zu wissen", "Rund 60–90 Treffer. Das ist eine Watchlist der Stärksten, keine Kaufsignale. Weniger Treffer: RS auf 97 stellen."),
+        ],
+    },
+    "highvol": {
+        "label": "Highest Volume",
+        "desc": "Heute höchstes Volumen seit 1 Jahr (oder seit dem IPO). Große Investoren steigen ein, oft der Start großer Moves.",
+        "values": {"min_price": 5.0, "min_dollar_vol": 5e6, "min_adr_pct": 2.0, "mom_top_pct": 1.0, "hv_within": 1},
+        "explain": [
+            ("Wofür", "Aus Ted Zhangs und Moglens Routine: Viele große Gewinner starten mit einem Tag mit Rekordvolumen, oft ein Gap auf Zahlen oder News. Die Aktie kommt auf die Beobachtungsliste, gekauft wird später am nächsten engen Bereich oder Rücksetzer."),
+            ("Filter", "Volumen heute ist das höchste der letzten 252 Handelstage (bei jüngeren Aktien: seit dem IPO). Kurs ≥ 5 $, Ø Dollar-Volumen ≥ 5 Mio. $, ADR ≥ 2 %."),
+            ("Achte auf", "Schluss im oberen Teil der Kerze und Kursplus. Rekordvolumen an einem Minustag ist ein Warnsignal (Verkäufer). Für die ganze Woche: „Volumen-Rekord in den letzten“ auf 5 Tage stellen."),
+            ("Gut zu wissen", "Unsere Kursdaten reichen gut ein Jahr zurück, deshalb „seit 1 Jahr“ statt „aller Zeiten“."),
         ],
     },
     "abend": {

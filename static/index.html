@@ -174,6 +174,29 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .crumb .grow{flex:1}
 .crumb .hint{font-size:.76rem;color:var(--faint)}
 .gtbl td.l b{font-weight:600}
+.ttwrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 14px 10px}
+@media (max-width:900px){.ttwrap{grid-template-columns:1fr}}
+.ttp{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ttp .tth{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.ttp .tth b{font-size:.85rem;margin-right:auto}
+.ttp .tth button{padding:2px 9px;font-size:.74rem;border-radius:999px}
+.ttp .tth button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.ttr{display:grid;grid-template-columns:minmax(110px,150px) 1fr 62px 30px;gap:8px;align-items:center;font-size:.8rem;padding:2px 4px;border-radius:5px;cursor:pointer}
+.ttr:hover,.ttr.on{background:var(--accent-soft)}
+.ttr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttr .bx{position:relative;height:12px}
+.ttr .bx:before{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--line2)}
+.ttr .bx i{position:absolute;top:2px;height:8px;border-radius:2px}
+.ttr .v{text-align:right;font-variant-numeric:tabular-nums}
+.ttr .h{font-size:.72rem;color:var(--faint);text-align:right}
+.ttr .h.hot{color:var(--up);font-weight:600}
+.ichips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 14px 2px;font-size:.78rem}
+.ichips button{padding:2px 10px;font-size:.76rem;border-radius:999px}
+.ichips button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.rtn label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.rtn label small{display:block;color:var(--muted);font-size:.76rem}
+.rtn label button{margin-left:auto;padding:2px 10px;font-size:.75rem}
+.dchg.up{color:var(--up)}.dchg.dn{color:var(--down)}
 .bar{display:inline-block;width:44px;height:5px;border-radius:3px;background:var(--line2);vertical-align:middle;margin-left:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--up)}
 .info-btn{padding:4px 10px;font-size:.78rem;border-radius:999px;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:var(--accent-soft)}
@@ -298,6 +321,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="meta" id="meta">kein Scan</div>
   <div class="rules" id="rules"></div>
   <button id="btnInfo" type="button" class="info-btn" title="Was macht dieser Scan?">ⓘ Erklärung</button>
+  <button id="btnRtn" type="button" class="info-btn" title="Tägliche Routine abhaken">☑ Routine</button>
   <div class="grow"></div>
   <span class="status" id="status">bereit</span>
   <button id="btnUpd" type="button" class="primary" style="display:none" title="Neue Version auf GitHub">⬇ Update</button>
@@ -323,7 +347,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <div class="resume" id="resume" style="display:none"></div>
 <div class="notes" id="notes"></div>
 <main>
-  <div class="tablewrap"><table id="tbl"><thead></thead><tbody></tbody></table><div class="empty" id="empty"></div></div>
+  <div class="tablewrap"><div class="ichips" id="ichips" style="display:none"></div><table id="tbl"><thead></thead><tbody></tbody></table><div class="empty" id="empty"></div></div>
   <section class="panel" id="panel"><div class="empty">Klicke auf eine Aktie, um Chart, Base, Pivot und Fundamentals zu sehen.</div></section>
 </main>
 <dialog id="setup">
@@ -361,6 +385,13 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <div id="updBody" style="padding:12px 20px;overflow:auto"></div>
     <div style="padding:0 20px 10px;font-size:.78rem" class="mu">Deine Schlüssel, Einstellungen, Fokusliste, eigenen Scans, Journal und Kursdaten bleiben erhalten. Der alte Programmcode wird vorher in <code>_update_backup</code> gesichert.</div>
     <div class="dlg-foot"><span id="updErr" class="neg"></span><div class="grow"></div><button type="button" id="updLater">Später</button><button type="button" id="updNow" class="primary">Jetzt updaten</button></div>
+  </div>
+</dialog>
+<dialog id="rtn">
+  <div style="display:flex;flex-direction:column;max-height:90vh">
+    <div class="dlg-head"><h2>☑ Tägliche Routine</h2><span class="mu" id="rtnSub"></span></div>
+    <div class="rtn" id="rtnBody" style="padding:6px 20px;overflow:auto"></div>
+    <div class="dlg-foot"><div class="grow"></div><button type="button" id="rtnClose" class="primary">Schließen</button></div>
   </div>
 </dialog>
 <dialog id="info">
@@ -434,6 +465,16 @@ const COLS=[
   {k:'rs_line_from_high',t:'RS-Linie v. Hoch',in:'m',show:()=>P().max_rs_line_from_high>0,f:r=>r.rs_line_from_high==null?'–':'−'+nf(r.rs_line_from_high,1)+' %'},
   {k:'ipo_days',t:'Seit IPO',in:'ou m',show:()=>P().max_ipo_days>0,f:r=>r.ipo_days==null?'–':r.ipo_days+' T'},
   {k:'ep_from_high_pct',t:'v. Hoch seit Gap',in:'ou m',show:()=>P().require_ep_hold||P().max_ep_from_high_pct>0||P().ep_min_days_ago>0,f:r=>r.ep_from_high_pct==null?'–':'−'+nf(r.ep_from_high_pct,1)+' %'},
+  {k:'rs_phase',t:'RS-Phase',in:'m',v:r=>r.rs_phase?1:0,f:r=>r.rs_phase?'<span class="pill ok" title="RS-Linie über ihrem 21er EMA: Aktie läuft gerade besser als der S&P 500">RS ↑</span>':'<span class="fa" title="RS-Linie unter ihrem 21er EMA">–</span>'},
+  {k:'as_1m',t:'AS 1M',in:'ou m',f:r=>r.as_1m==null?'<span class="fa">–</span>':`<span class="rs ${r.as_1m>=80?'hi':r.as_1m<50?'lo':''}" title="Performance 1 Monat als Rang 1–99 gegen alle Aktien">${r.as_1m}</span>`},
+  {k:'rsx',t:'RS×',in:'ou m',show:()=>RSL.dates.length>0,v:r=>RSL.counts[r.symbol]||0,f:r=>{const n=RSL.counts[r.symbol]||0;return n?`<span class="${n>=3?'pos':''}" title="In ${n} der letzten ${RSL.dates.length} gespeicherten RS-Listen">${n}×</span>`:'<span class="fa">–</span>';}},
+  {k:'hv',t:'Vol.-Rekord',cls:'l',in:'ou m',show:()=>VIEW!=='ou'||P().hv_within>0,v:r=>r.hv_days_ago==null?null:-r.hv_days_ago,f:r=>r.hv_days_ago==null?'<span class="fa">–</span>':`<span class="pill ok" title="Höchstes Volumen ${r.hv_kind==='IPO'?'seit dem IPO':'seit 1 Jahr'}">${r.hv_days_ago===0?'heute':'vor '+r.hv_days_ago+' T'} · ${r.hv_kind==='IPO'?'seit IPO':'1 J'}</span>`},
+  {k:'dist21_pct',t:'zum EMA 21',in:'ou s m',f:r=>r.dist21_pct==null?'–':`<span class="${Math.abs(r.dist21_adr??0)<=1?'pos':''}" title="Abstand zum 21er EMA. Nah dran (≤ 1× ADR) = guter Einstiegsbereich">${r.dist21_pct>0?'+':''}${nf(r.dist21_pct,1)} % <span class="fa">· ${nf(r.dist21_adr,1)}×</span></span>`},
+  {k:'dist50_adr',t:'SMA 50 (ADR)',in:'s m',f:r=>r.dist50_adr==null?'–':(r.dist50_adr>=5?`<span class="pill warn" title="Mehr als 5 ADR über dem SMA 50: überdehnt, eher Teilgewinne als Neukauf">${nf(r.dist50_adr,1)}× überdehnt</span>`:`${nf(r.dist50_adr,1)}×`)},
+  {k:'rmv',t:'RMV',in:'s m',f:r=>r.rmv==null?'–':`<span class="${r.rmv<=20?'pos':''}" title="Relative Spanne der letzten 3 Tage im Vergleich zu 15 Tagen. 0 = so eng wie lange nicht, ≤ 20 = sehr eng">${nf(r.rmv,0)}</span>`},
+  {k:'from_lod_pct',t:'vom Tagestief',in:'m',f:r=>r.from_lod_pct==null?'–':nf(r.from_lod_pct,1)+' %'},
+  {k:'run_rate',t:'Run Rate',in:'m',f:r=>r.run_rate==null?'–':`<span class="${r.run_rate>=150?'pos':''}" title="Volumen heute in % vom Ø 20 Tage">${nf(r.run_rate,0)} %</span>`},
+  {k:'turnover_pct',t:'Umschlag',in:'m',f:r=>r.turnover_pct==null?'–':`<span title="Volumen heute in % aller Aktien (Ersatz für Float)">${nf(r.turnover_pct,2)} %</span>`},
   {k:'theme',t:'Thema',cls:'l',in:'ou fu',v:r=>thScore(r.themes),f:r=>thPills(r.themes)},
   {k:'sig',t:'Muster',cls:'l',in:'ou',v:r=>(r.breakout?16:0)+(r.power_play?8:0)+(r.ep||r.ep_days_ago?4:0)+(r.stage2?2:0)+(r.reclaim?1:0),f:r=>[r.breakout?`<span class="pill ok" title="Pivot heute gebrochen, Schluss ${nf((r.close_pos||0)*100,0)} % der Tagesspanne">Ausbruch heute · ${nf(r.bo_over_adr,1)}× ADR</span>`:'',r.power_play?'<span class="pill ok">Power Play</span>':'',r.ep?'<span class="pill ok">EP</span>':r.ep_days_ago?`<span class="pill ok">EP vor ${r.ep_days_ago} T</span>`:'',r.stage2?'<span class="pill ok">Stage 2</span>':'',r.reclaim?'<span class="pill ok">20er ✓</span>':''].join(' ')||'<span class="fa">–</span>'},
   {k:'stop_pct',t:'Stop-Abst.',in:'s',f:r=>r.stop_pct==null?'<span class="fa">–</span>':`${nf(r.stop_pct,1)} % <span class="fa">· ${nf(r.stop_adr,1)}×</span>`},
@@ -459,14 +500,15 @@ const COLS=[
   {k:'ind_rank',t:'Br.-Rang',in:'ou fu',v:r=>r.ind_rank??999,f:r=>r.ind_rank==null?'<span class="fa">–</span>':`<span class="${r.ind_rank<=10?'pos':r.ind_rank>40?'fa':''}" title="Rang der Branche aus 1 Woche + 1 Monat (1 = stärkste)">${r.ind_rank}</span>`},
   {k:'ind',t:'Branche',cls:'l',in:'ou fu',v:r=>r.industry||r.fund?.industry||'',f:r=>`<span class="mu">${(r.industry||r.fund?.industry||'').slice(0,30)}</span>`},
 ];
-const VIEWS=[['ou','Übersicht'],['s','Setup'],['m','Momentum & Volumen'],['fu','Fundamentals'],['all','Alle Spalten'],['sek','◆ Sektoren & Branchen'],['th','◆ Themen'],['fok','⭐ Fokus'],['jr','📓 Journal']];
+const VIEWS=[['ou','Übersicht'],['s','Setup'],['m','Momentum & Volumen'],['fu','Fundamentals'],['all','Alle Spalten'],['sek','◆ Sektoren & Branchen'],['th','◆ Themen'],['tt','◆ Theme Tracker'],['fok','⭐ Fokus'],['jr','📓 Journal']];
 let VIEW='ou';
 try{VIEW=localStorage.getItem('qm_view')||'ou';}catch(e){}
 const visCols=()=>COLS.filter(c=>(VIEW==='all'||c.in==='*'||c.in.split(' ').includes(VIEW))&&(!c.show||c.show()));
 function tabs(){
   $('#tabs').innerHTML=VIEWS.map(([k,t])=>`<button type="button" data-v="${k}" class="${k===VIEW?'on':''}">${t}${k==='fok'?` <span class="fa" id="fokn">${Object.keys(FOK).length||''}</span>`:''}</button>`).join('')
-    +'<span class="counts" id="counts"></span><a href="#" id="tvx" title="Angezeigte Liste als TradingView-Watchlist (.txt). In TradingView: Watchlist-Menü → Liste importieren">TradingView-Liste ↓</a><a href="/api/export.csv" id="csv" title="Alle Kennzahlen als CSV, z. B. zum Abgleich mit TradingView">CSV-Export</a>';
+    +'<span class="counts" id="counts"></span><a href="#" id="rsSave" title="Die angezeigte Liste als heutige RS-Liste speichern. Spalte RS× zählt dann, wie oft eine Aktie in den letzten 10 Listen war">RS-Liste speichern</a><a href="#" id="tvx" title="Angezeigte Liste als TradingView-Watchlist (.txt). In TradingView: Watchlist-Menü → Liste importieren">TradingView-Liste ↓</a><a href="/api/export.csv" id="csv" title="Alle Kennzahlen als CSV, z. B. zum Abgleich mit TradingView">CSV-Export</a>';
   $('#tvx').onclick=e=>{e.preventDefault();exportTV();};
+  $('#rsSave').onclick=e=>{e.preventDefault();saveRS();};
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{localStorage.setItem('qm_view',VIEW);}catch(e){}tabs();render();});
 }
 function mcap(m){if(m==null)return '–';return m>=1000?nf(m/1000,1)+' Mrd.':nf(m,0)+' Mio.';}
@@ -495,13 +537,14 @@ function renderResume(p,rows){const el=$('#resume');if(!el)return;
   $('#resReset').onclick=()=>{if(!confirm('Fortschritt für diesen Scan löschen?'))return;progSave({last:null,seen:[]});render();};
 }
 function render(){
-  if(['sek','th','fok','jr'].includes(VIEW)&&$('#resume'))$('#resume').style.display='none';
+  if(['sek','th','tt','fok','jr'].includes(VIEW)&&$('#resume'))$('#resume').style.display='none';
   document.querySelector('main').classList.toggle('full',VIEW==='jr'&&JSUB!=='trades');
   if(VIEW==='sek'){renderGroups();return;}
   if(VIEW==='th'){renderThemes();return;}
+  if(VIEW==='tt'){renderTracker();return;}
   if(VIEW==='fok'){renderFokus();return;}
   if(VIEW==='jr'){renderJournal();return;}
-  if(!$('#tbl')){$('.tablewrap').innerHTML='<table id="tbl"><thead></thead><tbody></tbody></table><div class="empty" id="empty"></div>';}
+  if(!$('#tbl')){$('.tablewrap').innerHTML='<div class="ichips" id="ichips"></div><table id="tbl"><thead></thead><tbody></tbody></table><div class="empty" id="empty"></div>';}
   head();
   if(!RESULT||!RESULT.rows){$('#tbl tbody').innerHTML='';return;}
   const rsMin=parseFloat($('#fRs').value);
@@ -510,6 +553,8 @@ function render(){
   let rows=RESULT.rows.filter(r=>(!onlySetup||r.setup)&&(isNaN(adr)||r.adr_pct>=adr)&&(isNaN(piv)||(r.to_pivot_pct??99)<=piv)
      &&(isNaN(earn)||r.earnings_days==null||r.earnings_days>=earn)&&(!q||r.symbol.includes(q))&&(isNaN(rsMin)||(r.rs_rating??0)>=rsMin)
      &&(!$('#fTheme').checked||(r.themes||[]).some(k=>THM[k]?.status==='lead')));
+  renderIChips(rows);
+  if(IND)rows=rows.filter(r=>(r.industry||r.fund?.industry)===IND);
   const col=COLS.find(c=>c.k===SORT.key), val=col?.v||(r=>r[SORT.key]);
   rows.sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*SORT.dir;});
   FILTERED=rows;
@@ -526,8 +571,8 @@ function render(){
 async function open(sym){
   const myId=++OPEN_ID;
   SEL=sym;
-  if(!['sek','th','fok','jr'].includes(VIEW))progMark(sym);
-  if(VIEW==='sek'||VIEW==='th'||VIEW==='fok'||VIEW==='jr')document.querySelectorAll('.gtbl tr[data-s]').forEach(t=>t.classList.toggle('sel',t.dataset.s===sym));else render();
+  if(!['sek','th','tt','fok','jr'].includes(VIEW))progMark(sym);
+  if(['sek','th','tt','fok','jr'].includes(VIEW))document.querySelectorAll('.gtbl tr[data-s]').forEach(t=>t.classList.toggle('sel',t.dataset.s===sym));else render();
   const tr=document.querySelector(`tbody tr[data-s="${sym}"]`)||document.querySelector(`.gtbl tr[data-s="${sym}"]`);
   if(tr)tr.scrollIntoView({block:'nearest'});
   const gs=(GROUPS?.stocks||[]).find(x=>x.symbol===sym);
@@ -672,8 +717,8 @@ async function renderGroups(){
     const t1w=top('p1w'), t1m=top('p1m');
     SHOWN=[];
     hint=level==='sector'?'Klick auf einen Sektor zeigt seine Branchen':'Klick auf eine Branche zeigt ihre Aktien';
-    const cols=[[level,level==='sector'?'Sektor':'Branche',1],['n','Aktien'],...perfCols,['breadth50','über SMA 50'],['near_high','≤ 10 % vom Hoch']];
-    body=`<table class="gtbl"><thead>${gth(cols)}</thead><tbody>${rows.map(x=>`<tr data-g="${encodeURIComponent(x[level])}" data-lvl="${level}"><td class="l"><b>${x[level]}</b>${x.p1w>=t1w&&x.p1m>=t1m?' <span class="pill ok" title="1 Woche und 1 Monat im oberen Drittel">1W + 1M stark</span>':''}${level==='industry'&&GPATH.all?` <span class="fa">· ${x.sector}</span>`:''}</td><td>${x.n}</td>${PERFC.map(([k])=>`<td>${pct(x[k],1)}</td>`).join('')}<td>${nf(x.breadth50,0)} %${bar(x.breadth50)}</td><td>${nf(x.near_high,0)} %${bar(x.near_high)}</td></tr>`).join('')}</tbody></table>`;
+    const cols=[[level,level==='sector'?'Sektor':'Branche',1],['n','Aktien'],...perfCols,['breadth50','über SMA 50'],['near_high','≤ 10 % vom Hoch'],...(level==='industry'?[['rank','Rang'],['chg_1','Δ 1T'],['chg_5','Δ 1W'],['chg_21','Δ 1M'],['chg_63','Δ 3M']]:[])];
+    body=`<table class="gtbl"><thead>${gth(cols)}</thead><tbody>${rows.map(x=>`<tr data-g="${encodeURIComponent(x[level])}" data-lvl="${level}"><td class="l"><b>${x[level]}</b>${x.p1w>=t1w&&x.p1m>=t1m?' <span class="pill ok" title="1 Woche und 1 Monat im oberen Drittel">1W + 1M stark</span>':''}${level==='industry'&&GPATH.all?` <span class="fa">· ${x.sector}</span>`:''}</td><td>${x.n}</td>${PERFC.map(([k])=>`<td>${pct(x[k],1)}</td>`).join('')}<td>${nf(x.breadth50,0)} %${bar(x.breadth50)}</td><td>${nf(x.near_high,0)} %${bar(x.near_high)}</td>${level==='industry'?`<td>${x.rank??'<span class="fa">–</span>'}</td>`+['chg_1','chg_5','chg_21','chg_63'].map(k=>`<td>${dchg(x[k])}</td>`).join(''):''}</tr>`).join('')}</tbody></table>`;
   }
   const allBtn=!GPATH.industry&&!GPATH.sector?` <span class="sep">·</span> <a data-nav="all">${GPATH.all?'nach Sektoren':'alle Branchen als Rangliste'}</a>`:'';
   wrap.innerHTML=`<div class="mcards">${mk}</div><div class="crumb">${crumb}${allBtn}<span class="grow"></span><span class="hint">${hint}</span></div>${body}
@@ -750,6 +795,126 @@ async function renderThemes(){
   wrap.querySelectorAll('tr[data-s]:not([data-t])').forEach(tr=>tr.onclick=()=>open(tr.dataset.s));
 }
 
+// ---------- Branchen-Rang: Veränderung ----------
+function dchg(v){if(v==null)return '<span class="fa">–</span>';if(v===0)return '<span class="fa">0</span>';
+  return `<span class="dchg ${v>0?'up':'dn'}" title="${v>0?'Plätze gewonnen':'Plätze verloren'}">${v>0?'▲':'▼'} ${Math.abs(v)}</span>`;}
+
+// ---------- Häufigste Branchen im Scan (Klick = filtern) ----------
+let IND=null;
+function renderIChips(rows){
+  const el=$('#ichips');if(!el)return;
+  const cnt={};rows.forEach(r=>{const i=r.industry||r.fund?.industry;if(i)cnt[i]=(cnt[i]||0)+1;});
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).filter(([,n])=>n>=2).slice(0,5);
+  if(IND&&!cnt[IND])IND=null;
+  if(!top.length&&!IND){el.style.display='none';el.innerHTML='';return;}
+  el.style.display='';
+  el.innerHTML='<span class="mu">Häufigste Branchen:</span>'+top.map(([i,n],j)=>`<button type="button" data-ind="${encodeURIComponent(i)}" class="${IND===i?'on':''}" title="Klick = nur diese Branche">${j===0?'<b>':''}${esc(i.slice(0,38))}${j===0?'</b>':''} · ${n}</button>`).join('')
+    +(IND?' <a href="#" id="indOff">Filter aus</a>':'');
+  el.querySelectorAll('button[data-ind]').forEach(b=>b.onclick=()=>{const i=decodeURIComponent(b.dataset.ind);IND=IND===i?null:i;render();});
+  if($('#indOff'))$('#indOff').onclick=e=>{e.preventDefault();IND=null;render();};
+}
+
+// ---------- Tägliche RS-Liste ----------
+let RSL={dates:[],counts:{},today:[]};
+async function loadRS(){try{RSL=await (await fetch('/api/rslist')).json();}catch(e){}}
+async function saveRS(){
+  const syms=SHOWN.filter(x=>x);
+  if(!syms.length){$('#counts').textContent='Keine Aktien in der Liste.';return;}
+  const add=RSL.today.length>0&&confirm(`Heute gibt es schon eine RS-Liste (${RSL.today.length} Aktien).\nOK = ergänzen · Abbrechen = ersetzen`);
+  try{RSL=await (await fetch('/api/rslist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({symbols:syms,add})})).json();
+    rtnSet(4,true);render();$('#counts').textContent=`RS-Liste gespeichert: ${RSL.saved} Aktien · ${RSL.dates.length} Listen insgesamt`;}
+  catch(e){$('#counts').textContent='Speichern fehlgeschlagen.';}
+}
+
+// ---------- Theme Tracker ----------
+let TT=null, TT_SCAN=-1, TTL='d1', TTR='m1', TTSEL=null, TTSORT={key:null,dir:-1};
+try{const o=JSON.parse(localStorage.getItem('qm_tt')||'{}');TTL=o.l||TTL;TTR=o.r||TTR;}catch(e){}
+const TTP={d1:'Heute',open:'seit Eröffnung',w1:'1 Woche',m1:'1 Monat',m3:'3 Monate',ytd:'seit 1.1.'};
+async function loadTracker(){
+  const id=RESULT?.scan_id??0;
+  if(TT&&TT_SCAN===id)return TT;
+  try{TT=await (await fetch('/api/tracker')).json();TT_SCAN=id;}catch(e){TT={error:'Theme Tracker nicht erreichbar.'};}
+  return TT;
+}
+function ttPanel(title,keys,cur,side,T){
+  const rows=T.themes.slice().sort((a,b)=>(b[cur]??-999)-(a[cur]??-999));
+  const mx=Math.max(1,...rows.map(t=>Math.abs(t[cur]??0)));
+  return `<div class="ttp"><div class="tth"><b>${title}</b>${keys.map(k=>`<button type="button" data-tt="${side}:${k}" class="${k===cur?'on':''}">${TTP[k]}</button>`).join('')}</div>`
+   +rows.map((t,i)=>{const v=t[cur]??0,w=Math.abs(v)/mx*50;
+     return `<div class="ttr ${TTSEL===t.key?'on':''}" data-tk="${t.key}" title="${t.n} Aktien, gleich gewichtet · ${t.up} von ${t.n} heute im Plus"><span class="nm">${i<5?'<b>':''}${t.name}${i<5?'</b>':''}</span><span class="bx"><i style="${v>=0?`left:50%;width:${w}%;background:var(--up)`:`right:50%;width:${w}%;background:var(--down)`}"></i></span><span class="v">${pct(t[cur],1)}</span>`
+       +(side==='l'?`<span class="h ${t.hot5>=3?'hot':''}" title="An ${t.hot5} der letzten 5 Tage unter den Top 5">${t.hot5?t.hot5+'/5':''}</span>`:'<span class="h"></span>')+'</div>';}).join('')+'</div>';
+}
+function ttMemTable(rows,withTheme){
+  const cols=[['symbol','Symbol',1],...(withTheme?[['theme','Thema',1]]:[]),['close','Kurs'],['d1','Heute'],['open','s. Eröffn.'],['w1','1W'],['m1','1M'],['m3','3M'],['ytd','YTD'],['from_high','vom Hoch'],['rs_rating','RS'],['rmv','RMV'],['market_cap','Marktkap.']];
+  return `<table class="gtbl"><thead><tr>${cols.map(([k,t,l])=>`<th class="${l?'l':''}" data-ttk="${k}" style="cursor:pointer">${t}${TTSORT.key===k?(TTSORT.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>`
+   +rows.map(x=>`<tr data-s="${x.symbol}" class="${x.symbol===SEL?'sel':''}"><td class="l"><span class="sym">${x.symbol}</span>${FOK[x.symbol]?' ★':''}</td>${withTheme?`<td class="l"><span class="mu">${x.theme||''}</span></td>`:''}<td>${nf(x.close,2)}</td>${['d1','open','w1','m1','m3','ytd'].map(k=>`<td>${pct(x[k],1)}</td>`).join('')}<td>${x.from_high==null?'–':nf(x.from_high,1)+' %'}</td><td>${x.rs_rating==null?'–':`<span class="rs ${x.rs_rating>=80?'hi':x.rs_rating<50?'lo':''}">${nf(x.rs_rating,0)}</span>`}</td><td>${x.rmv==null?'–':`<span class="${x.rmv<=20?'pos':''}">${nf(x.rmv,0)}</span>`}</td><td>${mcap(x.market_cap)}</td></tr>`).join('')+'</tbody></table>';
+}
+function ttSort(rows,def){const k=TTSORT.key||def,d=TTSORT.key?TTSORT.dir:-1;
+  return rows.slice().sort((a,b)=>{const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*d;});}
+async function renderTracker(){
+  const wrap=$('.tablewrap');
+  const T=await loadTracker();
+  if(VIEW!=='tt')return;
+  if(!T||T.error||!T.themes?.length){wrap.innerHTML=`<div class="empty">${T?.error||'Keine Daten.'} Der Theme Tracker wird beim Scannen berechnet.</div>`;SHOWN=[];return;}
+  rtnSet(1,true);
+  let body='',crumb='',hint='';
+  if(TTSEL&&T.themes.find(t=>t.key===TTSEL)){
+    const th=T.themes.find(t=>t.key===TTSEL);
+    const rows=ttSort(th.members,TTL);
+    SHOWN=rows.map(x=>x.symbol);
+    crumb=`<a data-ttnav="root">Theme Tracker</a> <span class="sep">›</span> <b>${th.name}</b> <span class="fa">· ${th.n} Aktien · Ø heute ${pct(th.d1,1)} · 1M ${pct(th.m1,1)}</span>`;
+    hint='Klick = Chart · ↑/↓ blättern';
+    body=ttMemTable(rows,false);
+  } else {
+    crumb=`<b>Theme Tracker</b> <span class="fa">· ${T.themes.length} Themen, feste Körbe, gleich gewichtet</span>`;
+    hint='Klick auf ein Thema = Aktien · Zahl rechts = Tage in den Top 5 (letzte 5 Tage)';
+    // Market Leadership: Mega Caps + 1–3 Anführer der 5 stärksten Themen (rechte Spalte)
+    const topT=T.themes.slice().sort((a,b)=>(b[TTR]??-999)-(a[TTR]??-999)).slice(0,5);
+    const seen=new Set(), lead=[];
+    topT.forEach(t=>{t.members.filter(m=>(m.rs_rating??0)>=70&&(m.from_high??-99)>=-15).sort((a,b)=>(b.rs_rating??0)-(a.rs_rating??0)||(b[TTR]??0)-(a[TTR]??0)).slice(0,3)
+      .forEach(m=>{if(!seen.has(m.symbol)){seen.add(m.symbol);lead.push({...m,theme:t.name});}});});
+    const mega=(T.mega||[]).map(m=>({...m,theme:'Mega Cap'}));
+    SHOWN=[...mega.map(x=>x.symbol),...lead.map(x=>x.symbol)];
+    body=`<div class="ttwrap">${ttPanel('Kurzfristig',['d1','open','w1'],TTL,'l',T)}${ttPanel('Mittelfristig',['m1','m3','ytd'],TTR,'r',T)}</div>`
+      +`<div class="crumb"><b>Market Leadership</b><span class="fa">Mega Caps + bis zu 3 Anführer (RS ≥ 70, ≤ 15 % vom Hoch) aus den 5 stärksten Themen (${TTP[TTR]}) · ↑/↓ blättert durch diese Liste</span></div>`
+      +ttMemTable(mega,true)+(lead.length?ttMemTable(lead,true):'<div class="empty">Keine Anführer in den Top-Themen (RS ≥ 70 und nah am Hoch). Das ist selbst eine Info: Markt schwach.</div>');
+  }
+  wrap.innerHTML=`<div class="crumb">${crumb}<span class="grow"></span><span class="hint">${hint}</span></div>${body}
+    <div class="empty" style="padding:14px;font-size:.78rem;max-width:90ch">Jedes Thema ist ein fester Korb aus 6–15 liquiden Aktien, alle gleich gewichtet (Ø der Einzel-Performance). „Heute“ = Schluss gegen Vortagesschluss, „seit Eröffnung“ = Schluss gegen Eröffnung. Stand ${T.last_date||''}.</div>`;
+  $('#counts').textContent=SHOWN.length?`${SHOWN.length} Aktien · ↑/↓ blättern`:'';
+  wrap.querySelectorAll('button[data-tt]').forEach(b=>b.onclick=()=>{const [sd,k]=b.dataset.tt.split(':');if(sd==='l')TTL=k;else TTR=k;
+    try{localStorage.setItem('qm_tt',JSON.stringify({l:TTL,r:TTR}));}catch(e){}renderTracker();});
+  wrap.querySelectorAll('.ttr[data-tk]').forEach(r=>r.onclick=async()=>{TTSEL=r.dataset.tk;TTSORT={key:null,dir:-1};await renderTracker();if(SHOWN[0])open(SHOWN[0]);});
+  wrap.querySelectorAll('a[data-ttnav]').forEach(a=>a.onclick=()=>{TTSEL=null;TTSORT={key:null,dir:-1};renderTracker();});
+  wrap.querySelectorAll('th[data-ttk]').forEach(h=>h.onclick=()=>{const k=h.dataset.ttk;TTSORT={key:k,dir:TTSORT.key===k?-TTSORT.dir:(k==='symbol'||k==='theme'?1:-1)};renderTracker();});
+  wrap.querySelectorAll('tr[data-s]').forEach(tr=>tr.onclick=()=>open(tr.dataset.s));
+}
+
+// ---------- Tägliche Routine (pro Tag gespeichert) ----------
+const RTN=[
+  ['Indizes checken','QQQ, SPY, IWM: über EMA 21 / SMA 50? Ampel oben links.','sek'],
+  ['Theme Tracker','Welche Themen sind heute und im Monat vorne? Welche tauchen öfter in den Top 5 auf?','tt'],
+  ['Branchen-Rangliste','Welche Branchen steigen im Rang (▲)? Dort entstehen neue Leader.','sekall'],
+  ['Leader durchgehen','Scan nach „Änd. %“ sortieren, dann enge Charts (RMV ≤ 20) und Nähe zum EMA 21 suchen.','ou'],
+  ['RS-Liste speichern','Die stärksten Aktien des Tages sichern („RS-Liste speichern“ über der Tabelle).',null],
+];
+const rtnDay=()=>new Date().toISOString().slice(0,10);
+function rtnGet(){try{const o=JSON.parse(localStorage.getItem('qm_rtn')||'{}');return o.day===rtnDay()?o:{day:rtnDay(),done:[]};}catch(e){return {day:rtnDay(),done:[]};}}
+function rtnSet(i,v){const o=rtnGet();o.done=o.done.filter(x=>x!==i);if(v)o.done.push(i);try{localStorage.setItem('qm_rtn',JSON.stringify(o));}catch(e){}rtnBtn();}
+function rtnBtn(){const n=rtnGet().done.length,b=$('#btnRtn');if(b)b.textContent=`☑ Routine ${n}/${RTN.length}`;}
+function rtnShow(){
+  const o=rtnGet();
+  $('#rtnSub').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+' · wird jeden Tag zurückgesetzt';
+  $('#rtnBody').innerHTML=RTN.map(([t,d,v],i)=>`<label><input type="checkbox" data-ri="${i}" ${o.done.includes(i)?'checked':''}><span><b>${i+1}. ${t}</b><small>${d}</small></span>${v?`<button type="button" data-rv="${v}">Öffnen</button>`:''}</label>`).join('');
+  $('#rtnBody').querySelectorAll('input[data-ri]').forEach(c=>c.onchange=()=>rtnSet(+c.dataset.ri,c.checked));
+  $('#rtnBody').querySelectorAll('button[data-rv]').forEach(b=>b.onclick=e=>{e.preventDefault();let v=b.dataset.rv;
+    if(v==='sekall'){GPATH={sector:null,industry:null,all:true};GSORT={key:'rank',dir:1};savePath();v='sek';}
+    else if(v==='sek'){GPATH={sector:null,industry:null,all:false};savePath();}
+    VIEW=v;try{localStorage.setItem('qm_view',VIEW);}catch(e){}tabs();render();$('#rtn').close();});
+  $('#rtn').showModal();
+}
+$('#btnRtn').onclick=rtnShow;$('#rtnClose').onclick=()=>$('#rtn').close();rtnBtn();loadRS();
+
 // ---------- TradingView-Watchlist-Export ----------
 async function exportTV(){
   const day=(RESULT?.last_date||'').slice(5).split('-').reverse().join('.');
@@ -762,6 +927,10 @@ async function exportTV(){
       .sort((a,b)=>(b.rs_rating??0)-(a.rs_rating??0)).filter(x=>(x.rs_rating??0)>=70&&(x.from_high??-99)>=-25).slice(0,10).map(x=>x.symbol);
     if(THPATH&&THM[THPATH]){const t=THM[THPATH];sections=[{title:t.name,symbols:[t.etf,...SHOWN]}];name='Thema '+t.name+' '+day;}
     else{sections=(THEMES?.themes||[]).filter(t=>t.status==='lead'||t.status==='build').map(t=>({title:`${t.status_de.toUpperCase()} ${t.name}`,symbols:[t.etf,...mem(t.key)]}));name='Themen '+day;}
+  } else if(VIEW==='tt'){
+    if(!SHOWN.length){$('#counts').textContent='Keine Aktien zum Exportieren.';return;}
+    const th=TTSEL&&TT?.themes?.find(t=>t.key===TTSEL);
+    sections=[{title:th?th.name:'Market Leadership',symbols:SHOWN}];name=(th?th.name:'Leadership')+' '+day;
   } else if(VIEW==='sek'){
     if(!SHOWN.length){$('#counts').textContent='Erst eine Branche öffnen, dann exportieren.';return;}
     sections=[{title:GPATH.industry||'Branche',symbols:SHOWN}];name=(GPATH.industry||'Branche').slice(0,30)+' '+day;
