@@ -1,5 +1,16 @@
 # Was ist neu? (neueste Version oben)
 
+## 2026.11.28
+- Neuer Tab „◆ Theme Tracker“: 32 Themen als feste, gleich gewichtete Aktienkörbe. Links Heute / seit Eröffnung / 1 Woche (mit Zähler „Tage in den Top 5“), rechts 1 Monat / 3 Monate / seit 1.1. Klick auf ein Thema zeigt seine Aktien.
+- Market Leadership: Mega Caps plus bis zu 3 Anführer aus den 5 stärksten Themen, ändert sich mit jedem Scan.
+- Branchen-Rangliste zeigt Rang und Rangänderung über 1 Tag, 1 Woche, 1 Monat und 3 Monate (▲/▼).
+- Über jeder Scan-Liste stehen die häufigsten Branchen. Ein Klick filtert auf diese Branche.
+- Neue Spalten: RS-Phase, AS-Rating 1 Monat, Abstand zum EMA 21 (in % und ADR), SMA 50 in ADR mit Warnung „überdehnt“, RMV (wie eng), % vom Tagestief, Run Rate, Umschlag, Volumen-Rekord.
+- Neue Filter: „RMV höchstens“ und „Volumen-Rekord in den letzten X Tagen“. Neue Vorlage „Highest Volume“.
+- „RS-Liste ＋“ speichert die angezeigte Liste als heutige RS-Liste. Spalte RS× zeigt, wie oft eine Aktie in den letzten 10 Listen war.
+- „☑ Routine“: 5 Schritte zum Abhaken, jeden Tag neu.
+- Journal: R wird ohne Gebühren gerechnet (reiner Kursverlauf), der $-Betrag bleibt mit Gebühren. Gewinner/Verlierer zählen nach R.
+
 ## 2026.11.15.1
 - Start-Dateien nehmen jetzt gezielt Python 3.10–3.14. Mit Python 3.15 schlug die Installation fehl (pyarrow gibt es dafür noch nicht).
 
