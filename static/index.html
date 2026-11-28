@@ -792,15 +792,16 @@ function jClosed(){return (JR?.trades||[]).filter(t=>!t.open&&t.pnl!=null).slice
 function jCalc(){
   const C=jClosed(), R=C.filter(t=>t.r!=null);
   const sum=a=>a.reduce((x,y)=>x+y,0), avg=a=>a.length?sum(a)/a.length:null;
-  const win=C.filter(t=>t.pnl>0), loss=C.filter(t=>t.pnl<=0);
-  const gp=sum(win.map(t=>t.pnl)), gl=-sum(loss.map(t=>t.pnl));
+  const isW=t=>t.r!=null?t.r>0:t.pnl>0;   // Gewinner nach R (ohne Gebühren)
+  const win=C.filter(isW), loss=C.filter(t=>!isW(t));
+  const gp=sum(C.filter(t=>t.pnl>0).map(t=>t.pnl)), gl=-sum(C.filter(t=>t.pnl<=0).map(t=>t.pnl));
   const rw=R.filter(t=>t.r>0).map(t=>t.r), rl=R.filter(t=>t.r<=0).map(t=>t.r);
   // Kapitalkurve + Drawdown in R und $
   let cr=0,cd=0,pr=0,pd=0,mddR=0,mddD=0; const eq=[];
   C.forEach(t=>{cr+=t.r??0;cd+=t.pnl;pr=Math.max(pr,cr);pd=Math.max(pd,cd);mddR=Math.min(mddR,cr-pr);mddD=Math.min(mddD,cd-pd);
     eq.push({t,R:cr,D:cd,ddR:cr-pr,ddD:cd-pd});});
   // Serien
-  let sw=0,sl=0,mw=0,ml=0;C.forEach(t=>{if(t.pnl>0){sw++;sl=0;}else{sl++;sw=0;}mw=Math.max(mw,sw);ml=Math.max(ml,sl);});
+  let sw=0,sl=0,mw=0,ml=0;C.forEach(t=>{if(isW(t)){sw++;sl=0;}else{sl++;sw=0;}mw=Math.max(mw,sw);ml=Math.max(ml,sl);});
   return {C,R,n:C.length,win:win.length,wr:C.length?win.length/C.length*100:null,pf:gl>0?gp/gl:(gp>0?Infinity:null),
     expR:avg(R.map(t=>t.r)),expD:avg(C.map(t=>t.pnl)),avgW:avg(rw),avgL:avg(rl),payoff:(avg(rw)!=null&&avg(rl))?avg(rw)/Math.abs(avg(rl)):null,
     sumR:sum(R.map(t=>t.r)),sumD:sum(C.map(t=>t.pnl)),fees:-sum((JR?.trades||[]).map(t=>t.fees||0)),mddR,mddD,mw,ml,eq,
@@ -831,7 +832,7 @@ function lineSVG(pts,key,ddKey,PW){
   const tick=v=>`<text x="${P-4}" y="${Y(v)+3}" text-anchor="end">${nf(v,key==='R'?1:0)}</text><line x1="${P}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" class="g"/>`;
   return `<svg viewBox="0 0 ${W} ${H+DH+14}" class="jsvg">
     ${tick(hi)}${lo<0&&hi>0?tick(0):''}${tick(lo)}
-    <path d="${line}" class="eq ${last>=0?'p':'n'}"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[key])}" r="3" class="${p.t.pnl>0?'p':'n'}"><title>${p.t.symbol} ${dt(p.t.last)}: ${nf(p.t.r??0,2)} R · ${nf(p.t.pnl,2)} $ → Summe ${nf(p[key],key==='R'?2:0)}${u}</title></circle>`).join('')}
+    <path d="${line}" class="eq ${last>=0?'p':'n'}"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[key])}" r="3" class="${(p.t.r!=null?p.t.r>0:p.t.pnl>0)?'p':'n'}"><title>${p.t.symbol} ${dt(p.t.last)}: ${nf(p.t.r??0,2)} R · ${nf(p.t.pnl,2)} $ → Summe ${nf(p[key],key==='R'?2:0)}${u}</title></circle>`).join('')}
     <text x="${P}" y="${H+4}" class="lbl">Drawdown (Abstand zum Höchststand)</text>
     <path d="${area}" class="dd"/><text x="${P-4}" y="${DY(dmin)+3}" text-anchor="end">${nf(dmin,key==='R'?1:0)}</text></svg>`;
 }

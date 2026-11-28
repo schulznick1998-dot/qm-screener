@@ -333,7 +333,8 @@ def build(folder, df=None, env=None) -> dict:
         mode = m.get("stop_mode") or ("manual" if m.get("stop") else "lod")
         stop = stop_hint if mode == "lod" else m.get("stop")
         risk = abs(entry - stop) * oq if (stop and entry) else None
-        r_mult = pnl / risk if (risk and pnl is not None) else None
+        # R ohne Gebühren (reiner Kursverlauf); der $-Betrag bleibt mit Gebühren
+        r_mult = (pnl - fees) / risk if (risk and pnl is not None) else None
         d1 = (xs[-1]["time"][:10] if not is_open else time.strftime("%Y-%m-%d"))
         try:
             days = (time.mktime(time.strptime(d1, "%Y-%m-%d")) - time.mktime(time.strptime(d0, "%Y-%m-%d"))) / 86400
@@ -354,8 +355,9 @@ def build(folder, df=None, env=None) -> dict:
 
 def _block(ts):
     closed = [t for t in ts if not t["open"] and t["pnl"] is not None]
-    win = [t for t in closed if t["pnl"] > 0]
-    loss = [t for t in closed if t["pnl"] <= 0]
+    _w = lambda t: (t["r"] > 0) if t["r"] is not None else (t["pnl"] > 0)   # Gewinner nach R (ohne Gebühren)
+    win = [t for t in closed if _w(t)]
+    loss = [t for t in closed if not _w(t)]
     rs = [t["r"] for t in closed if t["r"] is not None]
     rw = [t["r"] for t in win if t["r"] is not None]
     rl = [t["r"] for t in loss if t["r"] is not None]
