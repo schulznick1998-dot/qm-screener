@@ -1240,7 +1240,7 @@ async function renderFokus(){
   await loadFok();if(VIEW!=='fok')return;
   const wrap=$('.tablewrap'), items=Object.values(FOK).sort((a,b)=>(b.added||'').localeCompare(a.added||''));
   SHOWN=items.map(x=>x.symbol);
-  if(!items.length){wrap.innerHTML='<div class="empty">Noch keine Aktien in der Fokusliste. Klicke in einer Liste auf ☆ oder am Chart auf „zur Fokusliste“. Hier sammelst du die 5–10 Kandidaten für die nächsten Tage, mit Pivot, Stop und Notiz.</div>';$('#counts').textContent='';return;}
+  if(!items.length){wrap.innerHTML='<div class="empty">Noch keine Aktien in der Fokusliste. Klicke in einer Liste auf ☆, am Chart auf „zur Fokusliste“ oder drücke die Leertaste. Hier sammelst du die 5–10 Kandidaten für die nächsten Tage, mit Pivot, Stop und Notiz.</div>';$('#counts').textContent='';return;}
   wrap.innerHTML=`<div style="padding:8px 10px;text-align:right"><button type="button" id="fokClear" class="ghost" title="Alle Werte entfernen. Die alte Liste wird vorher in fokus_archiv gesichert.">🗑 Liste leeren</button></div><table class="gtbl"><thead><tr><th class="l">Symbol</th><th>Kurs</th><th>Änd. %</th><th>Pivot</th><th>bis Pivot</th><th>Stop</th><th>Risiko</th><th class="l">Notiz</th><th class="l">seit</th><th></th></tr></thead><tbody>${items.map(x=>`<tr data-s="${x.symbol}" class="${x.symbol===SEL?'sel':''}">
     <td class="l"><span class="sym">${x.symbol}</span></td><td>${nf(x.close,2)}</td><td>${pct(x.chg_pct,2)}</td><td>${x.pivot==null?'<span class="fa">–</span>':nf(x.pivot,2)}</td>
     <td>${x.to_pivot_pct==null?'–':(x.to_pivot_pct<=0?'<span class="pill ok">über Pivot</span>':(x.to_pivot_pct<=2?`<b class="pos">${nf(x.to_pivot_pct,1)} %</b>`:nf(x.to_pivot_pct,1)+' %'))}</td>
@@ -1525,6 +1525,18 @@ document.addEventListener('keydown',e=>{
   i = i<0 ? 0 : Math.min(SHOWN.length-1, Math.max(0, i+(e.key==='ArrowDown'?1:-1)));
   if(SHOWN[i]!==SEL)open(SHOWN[i]);
 });
+// Leertaste = ausgewählte Aktie in die Fokusliste (nochmal Leertaste = wieder raus). In der Fokusliste selbst und im Journal aus.
+document.addEventListener('keydown',e=>{
+  if(e.key!==' '||e.ctrlKey||e.metaKey||e.altKey)return;
+  if([...document.querySelectorAll('dialog')].some(d=>d.open))return;
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'&&!['checkbox','radio'].includes(t.type)||t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if(!SEL||VIEW==='fok'||VIEW==='jr')return;
+  e.preventDefault();
+  if(t&&t.blur&&t!==document.body)t.blur();
+  const was=!!FOK[SEL],sym=SEL;
+  toggleFok(sym).then(()=>{const c=$('#counts');if(c)c.textContent=was?`${sym} aus der Fokusliste entfernt`:`★ ${sym} in die Fokusliste gelegt (Leertaste nochmal = wieder raus)`;});
+},true);
 document.addEventListener('mouseup',e=>{const t=e.target.closest('button,input[type=checkbox],a');if(t&&!$('#dlg').open)setTimeout(()=>t.blur(),0);});
 function setTheme(t){if(t==='light')document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;
   try{localStorage.setItem('qm_theme',t);}catch(e){} if(SEL&&RESULT)open(SEL);}
