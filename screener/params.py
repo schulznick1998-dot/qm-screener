@@ -473,16 +473,16 @@ PRESETS = {
     },
     "delayed_ep": {
         "label": "Delayed EP",
-        "desc": "EP vor 3–15 Tagen, Gap-Tief hält, enge Flagge ≤ 15 % unter dem Hoch. Einstieg über das Flaggen-Hoch mit engem Stop.",
+        "desc": "EP vor 3–30 Tagen, Konsolidierung höchstens 45 % unter dem Hoch seit dem Gap. Einstieg über das Konsolidierungs-Hoch oder die fallende Trendlinie.",
         "values": {"min_price": 5.0, "min_dollar_vol": 5e6, "min_adr_pct": 2.0, "mom_top_pct": 1.0, "min_market_cap": 300e6,
-                   "require_ep": True, "ep_lookback_days": 16, "ep_min_days_ago": 3, "ep_min_gap_pct": 8.0,
-                   "ep_min_rvol": 2.5, "require_ep_hold": True, "max_ep_from_high_pct": 15.0},
+                   "require_ep": True, "ep_lookback_days": 31, "ep_min_days_ago": 3, "ep_min_gap_pct": 8.0,
+                   "ep_min_rvol": 2.5, "max_ep_from_high_pct": 45.0},
         "explain": [
             ("Wofür", "Setup A aus dem Playbook, zweite Chance: Du hast den EP am Gap-Tag verpasst oder wolltest die Reaktion abwarten. Nach dem Gap konsolidiert die Aktie eng über dem Gap-Tief, der Ausbruch daraus ist oft der bessere Einstieg (engerer Stop)."),
-            ("Filter", "Gap ≥ 8 % mit ≥ 2,5× Volumen vor 3 bis 15 Handelstagen, Kurs heute über dem Tief des Gap-Tages und höchstens 15 % unter dem Hoch seit dem Gap. Marktkap. ≥ 300 Mio. $, Kurs ≥ 5 $, ≥ 5 Mio. $ Volumen."),
-            ("Einstieg", "Über das Hoch der Konsolidierung (Pivot) per Opening-Range-High. Stop am Tagestief bzw. unter der Flagge, max. 1 ADR."),
+            ("Filter", "Gap ≥ 8 % mit ≥ 2,5× Volumen vor 3 bis 30 Handelstagen, Kurs heute höchstens 45 % unter dem Hoch seit dem Gap. Ob das Gap-Tief hält, spielt keine Rolle (Beispiele TSSI, MRNA). Marktkap. ≥ 300 Mio. $, Kurs ≥ 5 $, ≥ 5 Mio. $ Volumen."),
+            ("Einstieg", "Über das Hoch der Konsolidierung (Pivot) oder über die fallende Trendlinie (wie MRNA), per Opening-Range-High. Oft genau dann, wenn der Kurs zurück über die kurzen EMAs geht. Stop am Tagestief bzw. unter der Flagge, max. 1 ADR."),
             ("Übernahmen", "ADR ≥ 2 % sortiert Übernahme-Kandidaten aus: Nach einem Kaufangebot klebt der Kurs am Angebotspreis und schwankt kaum. Sieht wie eine perfekte Flagge aus, läuft aber nie."),
-            ("Achte auf", "Echter Auslöser (Zahlen, News), Volumen in der Flagge trocknet aus, enge Kerzen. Spalte „Gap“ zeigt „EP vor X T“, Spalte „vom Hoch seit Gap“ im Tab Momentum."),
+            ("Achte auf", "Die Liste ist bewusst weit gefasst. Sortiere nach RMV (eng) und „zum EMA 21“: Wer sich gerade fängt, steht oben. Echter Auslöser (Zahlen, News), Volumen in der Konsolidierung trocknet aus. Spalte „Gap“ zeigt „EP vor X T“, Spalte „vom Hoch seit Gap“ im Tab Momentum."),
         ],
     },
     "feierabend_short": {
