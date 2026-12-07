@@ -1,5 +1,9 @@
 # Was ist neu? (neueste Version oben)
 
+## 2026.12.07
+- Leertaste legt die geöffnete Aktie in die Fokusliste (nochmal Leertaste = wieder raus).
+- Delayed EP: EP vor 3–30 Tagen (statt 3–15), höchstens 45 % unter dem Hoch seit dem Gap (statt 15 %), Gap-Tief muss nicht mehr halten. Findet auch Konsolidierungen wie bei MRNA oder TSSI. Liste wird länger: nach RMV oder „zum EMA 21“ sortieren.
+
 ## 2026.11.28.2
 - Windows: Der Screener hat sich direkt nach dem Start selbst beendet. Behoben.
 
