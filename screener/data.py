@@ -120,6 +120,7 @@ def alpaca_download(key: str, secret: str, symbols: list[str], history_days: int
     client = StockHistoricalDataClient(key, secret)
     now = datetime.now(timezone.utc)
     end = now - timedelta(minutes=16)       # kostenloses Konto: SIP-Daten erst nach 15 Min.
+    back = [75, 6 * 60, 26 * 60, 50 * 60]  # Ausweichstufen, falls Alpaca trotzdem „recent SIP“ meldet
     start = now - timedelta(days=history_days) if start_date is None else pd.Timestamp(start_date).tz_localize(timezone.utc).to_pydatetime()
     frames = []
     t0 = time.time()
@@ -130,19 +131,27 @@ def alpaca_download(key: str, secret: str, symbols: list[str], history_days: int
             el = time.time() - t0
             rate = f" · {k / el:.0f} Aktien/s" if el > 5 and k else ""
             progress(f"{label} {k}/{len(symbols)}{rate}")
-        req = StockBarsRequest(symbol_or_symbols=part, timeframe=TimeFrame.Day, start=start, end=end,
-                               adjustment=Adjustment.SPLIT, feed=DataFeed.SIP)
-        try:
-            t1 = time.time()
-            bars = client.get_stock_bars(req).df
-            dt = time.time() - t1
-            if dt > 10:
-                slow.append(f"{k}:{dt:.0f}s")
-        except Exception as e:
-            msg = str(e)
-            if "subscription" in msg.lower() or "403" in msg:
-                raise RuntimeError("Alpaca verweigert SIP-Daten. Prüfe Key und Konto (Market Data, kostenloser Plan reicht).") from e
-            raise
+        while True:
+            req = StockBarsRequest(symbol_or_symbols=part, timeframe=TimeFrame.Day, start=start, end=end,
+                                   adjustment=Adjustment.SPLIT, feed=DataFeed.SIP)
+            try:
+                t1 = time.time()
+                bars = client.get_stock_bars(req).df
+                dt = time.time() - t1
+                if dt > 10:
+                    slow.append(f"{k}:{dt:.0f}s")
+                break
+            except Exception as e:
+                msg = str(e)
+                # „recent SIP data“: die Uhr des Rechners geht vor oder Alpaca rechnet strenger.
+                # Dann einfach ein Stück weiter in die Vergangenheit fragen (Tageskerzen ändern sich dadurch nicht).
+                if "recent sip" in msg.lower() and back:
+                    end = now - timedelta(minutes=back.pop(0))
+                    log(f"{label}: Alpaca lehnt aktuelle SIP-Daten ab, frage bis {end:%Y-%m-%d %H:%M} UTC")
+                    continue
+                if "subscription" in msg.lower() or "403" in msg:
+                    raise RuntimeError("Alpaca verweigert SIP-Daten. Prüfe Key und Konto (Market Data, kostenloser Plan reicht).") from e
+                raise
         if bars.empty:
             continue
         bars = bars.reset_index()
