@@ -1,5 +1,11 @@
 # Was ist neu? (neueste Version oben)
 
+## 2026.12.17.1
+- Neuer erster Tab „◆ Markt-Cockpit“: Ampel, Markt-Breite, Top 3 Sektoren, Top 5 Branchen (mit Rang-Veränderung), Top 5 Themen (1 Woche und 1 Monat), Market Leadership, Neu dabei / Rausgefallen in „Beste der Besten“. Klick führt jeweils zu den Details.
+- Tagesbericht: Nach jedem Scan wird ein kurzer Bericht gespeichert (data/marktbericht). Das Cockpit zeigt daraus den Verlauf der letzten 7 Handelstage und die „Dauerbrenner“ unter Themen und Branchen.
+- Die zwei Themen-Tabs sind zu einem zusammengelegt („◆ Themen“), umschaltbar zwischen Körben (Tracker) und ETF-Themen.
+- „Beste der Besten“: Aktien, die heute neu dazugekommen sind, tragen in der Liste die Marke „neu“.
+
 ## 2026.12.17
 - Neuer Scan „Beste der Besten (Minervini)“: Trend-Template verschärft (RS ≥ 95, ≤ 10 % unter dem Hoch, ≥ 20 Mio. $ Umsatz, ADR ≥ 3,5 %).
 - Markt-Breite oben neben der Marktampel: Wie viele Aktien erfüllen heute die Regeln, mit Veränderung zur Vorwoche. Klick zeigt den Verlauf (auch klassisches Trend-Template) und öffnet auf Wunsch den Scan.

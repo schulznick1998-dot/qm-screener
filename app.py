@@ -30,6 +30,7 @@ from screener import groups as G
 from screener import themes as TH
 from screener import tracker as TR
 from screener import breadth as BR
+from screener import report as RP
 from screener import journal as J
 from screener.env import save_values
 from screener import update as UPD
@@ -210,6 +211,11 @@ def _job(download: bool, scan: bool = True):
             STATE["groups"] = None
             if not STATE["demo"]:
                 res["notes"].append("Sektoren/Branchen nicht geladen (Nasdaq nicht erreichbar und kein SEC_USER_AGENT).")
+        try:
+            if not STATE["demo"] and not getattr(p, "gap_short", False):
+                RP.save(os.path.join(HERE, "data", "marktbericht"), RP.make(res, STATE.get("groups"), STATE.get("tracker")))
+        except Exception:
+            traceback.print_exc()
         n_caps = sum(1 for v in (DF["shares"] or {}).values() if v)
         if DF["shares"] is not None and not STATE["demo"] and n_caps < 2000:
             res["notes"].append(f"Marktkapitalisierung nur für {n_caps} Firmen gefunden (erwartet: mehrere Tausend).")
@@ -293,6 +299,12 @@ def result():
 @app.get("/api/groups")
 def get_groups():
     return JSONResponse(STATE.get("groups") or {"error": "Noch kein Scan mit Sektordaten. Bitte scannen."})
+
+
+@app.get("/api/report")
+def get_report(n: int = 10):
+    """Tagesberichte der letzten n Handelstage für den Wochenverlauf im Markt-Cockpit."""
+    return {"reports": RP.load(os.path.join(HERE, "data", "marktbericht"), n)}
 
 
 @app.get("/api/tracker")

@@ -66,10 +66,17 @@ def breadth_history(df: pd.DataFrame, shares: dict | None, days: int = 120) -> d
     if not len(tt_n):
         return {"error": "Zu wenig Kursgeschichte."}
 
+    # Neu dabei / rausgefallen (heute gegen den letzten Handelstag)
+    bt = best.loc[:, stock_mask]
+    today, prev = bt.iloc[-1].fillna(False).astype(bool), bt.iloc[-2].fillna(False).astype(bool)
+    best_new = sorted(today.index[today & ~prev])
+    best_out = sorted(today.index[prev & ~today])
+
     def chg(s, k):
         return int(s.iloc[-1] - s.iloc[-1 - k]) if len(s) > k else None
 
     return {"dates": [str(d.date()) for d in tt_n.index], "tt": [int(x) for x in tt_n], "best": [int(x) for x in best_n],
             "tt_now": int(tt_n.iloc[-1]), "best_now": int(best_n.iloc[-1]),
             "tt_chg5": chg(tt_n, 5), "best_chg5": chg(best_n, 5), "tt_chg21": chg(tt_n, 21), "best_chg21": chg(best_n, 21),
-            "best_max": int(best_n.max()), "tt_max": int(tt_n.max()), "rules": BEST}
+            "best_max": int(best_n.max()), "tt_max": int(tt_n.max()), "rules": BEST,
+            "best_list": sorted(today.index[today]), "best_new": best_new, "best_out": best_out}
