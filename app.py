@@ -29,6 +29,7 @@ from screener import scan as S
 from screener import groups as G
 from screener import themes as TH
 from screener import tracker as TR
+from screener import breadth as BR
 from screener import journal as J
 from screener.env import save_values
 from screener import update as UPD
@@ -176,6 +177,11 @@ def _job(download: bool, scan: bool = True):
         except Exception:
             traceback.print_exc()
             STATE["tracker"] = None
+        try:
+            res["breadth"] = BR.breadth_history(DF["df"], DF.get("shares"), 150)
+        except Exception:
+            traceback.print_exc()
+            res["breadth"] = None
         if groups:
             try:
                 t = G.stock_table(DF["df"], groups, keep.get("lm"))

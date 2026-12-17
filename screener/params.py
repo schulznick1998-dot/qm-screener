@@ -526,6 +526,18 @@ PRESETS = {
             ("Gut zu wissen", "Lässt sich 1:1 im TradingView-Screener nachbauen (dort EMA 20 statt 21). Gut zum Gegenprüfen."),
         ],
     },
+    "beste": {
+        "label": "Beste der Besten (Minervini)",
+        "desc": "Minervini-Trend-Template, verschärft: RS ≥ 95, ≤ 10 % unter dem 52W-Hoch, ≥ 20 Mio. $ Umsatz, ADR ≥ 3,5 %, Kurs ≥ 10 $. Die Anzahl ist zugleich ein Markt-Indikator.",
+        "values": {"min_price": 10.0, "min_dollar_vol": 20e6, "min_adr_pct": 3.5, "mom_top_pct": 1.0,
+                   "require_trend_template": True, "min_rs_rating": 95.0, "max_from_high_pct": 10.0},
+        "explain": [
+            ("Wofür", "Nur die stärksten Aktien in einem sauberen Stage-2-Aufwärtstrend. In schwachen Märkten sind es um die 20–40, in starken deutlich mehr. Aus dieser Liste kommen die Ausbrüche der nächsten Wochen."),
+            ("Filter", "Trend-Template: Kurs über SMA 50, 150 und 200, SMA 50 > 150 > 200, SMA 200 steigt seit mindestens 1 Monat, Kurs ≥ 30 % über dem 52W-Tief. Dazu verschärft: RS-Rating ≥ 95, höchstens 10 % unter dem 52W-Hoch, ≥ 20 Mio. $ Ø Umsatz, ADR ≥ 3,5 %, Kurs ≥ 10 $."),
+            ("Markt-Indikator", "Oben neben der Marktampel steht, wie viele Aktien die Regeln heute erfüllen, mit Veränderung zur Vorwoche. Klick darauf zeigt den Verlauf. Steigt die Zahl, wird der Markt unter der Haube gesünder, oft bevor die Indizes es zeigen."),
+            ("Achte auf", "Durchblättern und nur Aktien mit enger Base nah am Pivot auf die Fokusliste. Die Liste ist eine Auswahl der Stärksten, kein Kaufsignal."),
+        ],
+    },
     "minervini": {
         "archived": True,
         "label": "Minervini",

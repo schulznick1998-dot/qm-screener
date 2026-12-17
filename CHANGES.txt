@@ -1,5 +1,9 @@
 # Was ist neu? (neueste Version oben)
 
+## 2026.12.17
+- Neuer Scan „Beste der Besten (Minervini)“: Trend-Template verschärft (RS ≥ 95, ≤ 10 % unter dem Hoch, ≥ 20 Mio. $ Umsatz, ADR ≥ 3,5 %).
+- Markt-Breite oben neben der Marktampel: Wie viele Aktien erfüllen heute die Regeln, mit Veränderung zur Vorwoche. Klick zeigt den Verlauf (auch klassisches Trend-Template) und öffnet auf Wunsch den Scan.
+
 ## 2026.12.13
 - Fehler „Alpaca verweigert SIP-Daten“ behoben: Meldet Alpaca, die Daten seien zu aktuell, fragt der Screener jetzt automatisch etwas weiter in der Vergangenheit nach, statt abzubrechen.
 - Suchfeld: Der Browser trägt dort keinen Namen mehr automatisch ein (sonst zeigte die Liste keine Aktien).
