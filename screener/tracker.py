@@ -108,6 +108,15 @@ def tracker(df: pd.DataFrame, lm: pd.DataFrame | None = None) -> dict:
         tw = pd.Series({r["key"]: w[[x["symbol"] for x in r["members"]]].mean() for r in rows})
         tm = pd.Series({r["key"]: m[[x["symbol"] for x in r["members"]]].mean() for r in rows})
         return ((tw.rank(pct=True) + tm.rank(pct=True)) / 2).rank(ascending=False, method="min")
+    # Wochen-Hitze: in wie vielen der letzten 4 Wochen (je 5 Handelstage) unter den Top 5 Themen der Woche
+    if rows and n > 21:
+        wk = []
+        for w in range(4):
+            r_ = (C.iloc[-1 - 5 * w] / C.iloc[-6 - 5 * w] - 1) * 100
+            wk.append(pd.Series({r["key"]: r_[[x["symbol"] for x in r["members"]]].mean() for r in rows}).rank(ascending=False, method="min") <= 5)
+        hotw = pd.concat(wk, axis=1).sum(axis=1)
+        for r in rows:
+            r["hot4w"] = int(hotw.get(r["key"], 0))
     if rows:
         now, before = theme_rank(0), theme_rank(5)
         for r in rows:
