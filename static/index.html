@@ -1012,6 +1012,18 @@ async function renderCockpit(){
     const ind=(G.industries||[]).filter(x=>x.rank!=null).sort((a,b)=>a.rank-b.rank).slice(0,5);
     cInd=`<div class="ckc"><h3>Top 5 Branchen <span class="mu">Δ = Plätze ggü. Vorwoche</span></h3>${ind.map(x=>`<div class="ckr click" data-ind="${encodeURIComponent(x.industry)}" data-isec="${encodeURIComponent(x.sector||'')}"><b>${x.rank}</b><span class="nm" title="${x.industry}">${x.industry}</span><span>${dchg(x.chg_5)}</span><span class="n">${x.n} Akt.</span></div>`).join('')}</div>`;
   }
+  // 3b Aufsteiger der Woche: Branchen + Themen mit den meisten gewonnenen Plätzen (nicht schon in den Top 5)
+  let cUp='';{
+    let ui=[],ut=[];
+    if(G&&!G.error){const all=(G.industries||[]).filter(x=>x.rank!=null),lim=Math.ceil(all.length/3);
+      ui=all.filter(x=>x.rank>5&&x.rank<=lim&&(x.chg_5??0)>0&&(x.n??0)>=3).sort((a,b)=>b.chg_5-a.chg_5).slice(0,3);}
+    if(T&&T.themes?.length){const tl=Math.ceil(T.themes.length/2);
+      ut=T.themes.filter(t=>t.rank!=null&&t.rank>5&&t.rank<=tl&&(t.chg_5??0)>0).sort((a,b)=>b.chg_5-a.chg_5).slice(0,3);}
+    if(ui.length||ut.length||G||T)cUp=`<div class="ckc"><h3>Aufsteiger der Woche <span class="mu">meiste Plätze gewonnen, noch nicht in den Top 5</span></h3>
+      <div style="font-size:.8rem;margin:2px 0 4px"><b>Branchen</b></div>${ui.length?ui.map(x=>`<div class="ckr click" data-ind="${encodeURIComponent(x.industry)}" data-isec="${encodeURIComponent(x.sector||'')}"><b title="Rang heute">${x.rank}</b><span class="nm" title="${x.industry}">${x.industry}</span><span>${dchg(x.chg_5)}</span><span class="n">${x.n} Akt.</span></div>`).join(''):'<div class="mu" style="font-size:.78rem">keine</div>'}
+      <div style="font-size:.8rem;margin:10px 0 4px"><b>Themen</b></div>${ut.length?ut.map(t=>`<div class="ckr click" data-th="${t.key}"><b title="Rang heute">${t.rank}</b><span class="nm">${t.name}</span><span>${dchg(t.chg_5)}</span><span class="n">1W ${pct(t.w1,1)}</span></div>`).join(''):'<div class="mu" style="font-size:.78rem">keine</div>'}
+      <div class="mu" style="font-size:.72rem;margin-top:8px">Hier zeigt sich Rotation, bevor sie oben ankommt. Zahl links = Rang heute.</div></div>`;
+  }
   // 4 Themen
   let cTh='',cLead='';
   if(T&&T.themes?.length){
@@ -1036,7 +1048,7 @@ async function renderCockpit(){
       <div style="font-size:.8rem;margin:10px 0 4px"><b>Dauerbrenner Branchen</b></div>${inC.map(([k,n])=>`<div class="ckr"><span></span><span class="nm" title="${k}">${k}</span><span class="${n>=Math.ceil(reps.length*0.6)?'pos':''}">${n}/${reps.length}</span><span></span></div>`).join('')}</div></div></div>`;
   } else cHist=`<div class="ckc" style="grid-column:1/-1"><h3>Verlauf</h3><div class="mu">Ab dem nächsten Scan speichert der Screener jeden Tag einen kurzen Bericht. Nach ein paar Tagen siehst du hier, welche Themen und Branchen dauerhaft vorne sind.</div></div>`;
   wrap.innerHTML=`<div class="crumb"><b>Markt-Cockpit</b><span class="fa">· Ampel, Breite, Sektoren, Branchen, Themen und Anführer auf einen Blick</span><span class="grow"></span><span class="hint">Klick auf Zeile = Details · Klick auf Aktie = Chart</span></div>
-    <div class="ckg">${cMarkt}${cBreite}${cSek}${cInd}${cTh}${cLead}${cHist}</div>`;
+    <div class="ckg">${cMarkt}${cBreite}${cSek}${cInd}${cUp}${cTh}${cLead}${cHist}</div>`;
   SHOWN=[];
   $('#counts').textContent='';
   wrap.querySelectorAll('button[data-ck]').forEach(x=>x.onclick=()=>{SHOWN=lists[x.dataset.ck].slice();$('#counts').textContent=`${SHOWN.length} Aktien · ↑/↓ blättern`;open(x.dataset.s);});

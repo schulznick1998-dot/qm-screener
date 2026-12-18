@@ -98,6 +98,22 @@ def tracker(df: pd.DataFrame, lm: pd.DataFrame | None = None) -> dict:
                      **{k: _f(m[k].mean()) for k in ("d1", "open", "w1", "m1", "m3", "ytd")},
                      "up": int((m["d1"] > 0).sum()), "hot5": int(hot.get(key, 0)),
                      "members": [mrow(s) for s in mem]})
+    # Rang aus 1W + 1M (wie Branchen), heute und vor 5 Tagen -> Plätze gewonnen
+    def theme_rank(L):
+        if n <= 22 + L:
+            return None
+        lc = C.iloc[-1 - L]
+        w = (lc / C.iloc[-6 - L] - 1) * 100
+        m = (lc / C.iloc[-22 - L] - 1) * 100
+        tw = pd.Series({r["key"]: w[[x["symbol"] for x in r["members"]]].mean() for r in rows})
+        tm = pd.Series({r["key"]: m[[x["symbol"] for x in r["members"]]].mean() for r in rows})
+        return ((tw.rank(pct=True) + tm.rank(pct=True)) / 2).rank(ascending=False, method="min")
+    if rows:
+        now, before = theme_rank(0), theme_rank(5)
+        for r in rows:
+            k = r["key"]
+            r["rank"] = int(now[k]) if now is not None and pd.notna(now.get(k)) else None
+            r["chg_5"] = int(before[k] - now[k]) if now is not None and before is not None and pd.notna(now.get(k)) and pd.notna(before.get(k)) else None
     mega = [mrow(s) for s in MEGA.split() if s in per.index]
     return {"themes": rows, "mega": mega, "last_date": str(C.index[-1].date()),
             "days": [str(d.date()) for d in day_avg.index]}
