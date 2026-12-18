@@ -202,6 +202,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .ckg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;padding:10px 12px}
 .ckc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .ckwhy{font-size:.8rem;line-height:1.45;margin:0 0 10px;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.08)}.ckwhy .hint{margin-top:4px;opacity:.75}.cklg{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:.72rem;opacity:.7}.cklg span{display:flex;gap:6px;align-items:center}
+.ckq{margin-left:auto;border:1px solid var(--line);background:none;color:inherit;opacity:.6;border-radius:50%;width:18px;height:18px;font-size:.7rem;line-height:1;padding:0;cursor:pointer;align-self:center}.ckq:hover,.ckq.on{opacity:1;border-color:var(--accent);color:var(--accent)}.ckhelp{font-size:.76rem;line-height:1.45;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.08)}
 .ckc h3{margin:0 0 8px;font-size:.86rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .ckc h3 .mu{font-weight:400;font-size:.74rem}
 .ckc .big{font-size:1.7rem;font-weight:700;line-height:1.1}
@@ -972,6 +973,17 @@ function ampWhy(m){
   return {why,todo,hint};
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#amp')){VIEW='ck';try{localStorage.setItem('qm_view',VIEW);}catch(_){}tabs();render();}});
+const CKHELP={
+ markt:'<b>1W</b> = Performance der letzten 5 Handelstage. <b>über/unter EMA 20</b> = Schlusskurs über oder unter dem 20er.',
+ breite:'<b>Große Zahl</b> = Aktien, die heute alle Regeln von „Beste der Besten“ erfüllen (Trend-Template, RS ≥ 95, max. 10 % unter dem 52W-Hoch, ADR ≥ 3,5 %, ≥ 20 Mio. $ Volumen). <b>Farbige Zahl</b> = Veränderung zur Vorwoche. Steigt sie, wird der Markt unter der Haube gesünder, oft bevor die Indizes es zeigen.<br><b>Trend-Template klassisch</b> = lockerere Version (RS ≥ 70, max. 25 % unter Hoch).<br><b>Neu dabei / Rausgefallen</b> = seit dem Vortag. <b>★</b> = steht auf deiner Fokusliste.',
+ sek:'<b>Platz</b> aus 1-Wochen- und 1-Monats-Performance zusammen. <b>Erste %-Zahl</b> = 1 Woche, <b>1M</b> = 1 Monat. Klick öffnet den Sektor.',
+ ind:'<b>Links</b> = Platz heute. <b>▲ / ▼</b> = Plätze gewonnen oder verloren gegenüber vor 5 Handelstagen (▲ 61 = vor einer Woche 61 Plätze weiter hinten). <b>Akt.</b> = Aktien in der Branche. Klick öffnet die Branche.',
+ up:'Branchen und Themen, die in 5 Handelstagen die meisten Plätze gewonnen haben, aber noch nicht in den Top 5 sind. So siehst du Rotation, bevor sie oben ankommt.<br><b>Links</b> = Platz heute. <b>▲</b> = gewonnene Plätze (▲ 24 = vor einer Woche 24 Plätze weiter hinten). Rechts Aktienzahl bzw. Wochen-Performance.',
+ th:'<b>🔥 3/5</b> = an 3 der letzten 5 Tage unter den 5 stärksten Themen des Tages (5/5 = jeden Tag vorne, das ist ein echter Trend). <b>%</b> = Durchschnitt der Aktien im Korb. <b>7/13 ↑</b> = 7 von 13 Aktien heute im Plus. Klick öffnet das Thema.',
+ lead:'<b>Anführer</b> = die bis zu 3 stärksten Aktien jedes Top-5-Themas (1 Monat): RS ≥ 70 und höchstens 15 % unter dem 52W-Hoch, sortiert nach RS. <b>Mega Caps</b> = die größten Werte am Markt. Klick = Chart, mit ↑/↓ blätterst du durch die Liste.',
+ hist:'Nach jedem Scan wird ein kurzer Bericht gespeichert. <b>Beste</b> = Zahl aus „Beste der Besten“. <b>Dauerbrenner</b> = wie viele Tage ein Thema oder eine Branche unter den Top 5 war. Grün = an mindestens 60 % der Tage.'};
+const ckQ=k=>`<button type="button" class="ckq" data-q="${k}" title="Erklärung">?</button>`;
+const ckH=k=>`<div class="ckhelp" data-h="${k}" hidden>${CKHELP[k]}</div>`;
 const ampDot=st=>`<i class="dot ${st||''}" style="display:inline-block;width:9px;height:9px;border-radius:50%"></i>`;
 function ckLeaders(T,per){
   if(!T?.themes)return [];
@@ -991,13 +1003,13 @@ async function renderCockpit(){
   const symBtns=(key,arr)=>{lists[key]=arr;return arr.length?`<div class="cksym">${arr.map(x=>`<button type="button" data-ck="${key}" data-s="${x}">${x}${FOK[x]?' ★':''}</button>`).join('')}</div>`:'<span class="mu">–</span>';};
   // 1 Markt
   const mk=(G&&!G.error?G.market:[])||[];
-  const cMarkt=`<div class="ckc"><h3>Markt <span class="mu">Stand ${dmy(RESULT.last_date)}</span></h3>
+  const cMarkt=`<div class="ckc"><h3>Markt <span class="mu">Stand ${dmy(RESULT.last_date)}</span>${ckQ('markt')}</h3>${ckH('markt')}
     <div class="big">${ampDot(m.state)} ${lbl}</div><div class="mu" style="margin:4px 0 6px">Ampel QQQ · EMA10 ${m.ema10_rising?'↑':'↓'} · EMA20 ${m.ema20_rising?'↑':'↓'}</div>
     ${(()=>{const w=ampWhy(m);return w.why?`<div class="ckwhy"><b>Warum ${lbl}:</b> ${w.why}${w.todo?`<br><b>${w.todo.split(',')[0]}</b>${w.todo.slice(w.todo.indexOf(','))}`:''}<div class="hint">${w.hint}</div></div>`:'';})()}
     ${mk.map(x=>`<div class="ckr"><span></span><span class="nm">${x.name}</span><span class="${x.p1w>=0?'pos':'neg'}">${pct(x.p1w,1)}</span><span class="n">${(x.ema20??x.ema21)?'über':'unter'} EMA 20</span></div>`).join('')}
     <div class="cklg"><span>${ampDot('green')} 10er über 20er, beide steigen</span><span>${ampDot('red')} 10er unter 20er, beide fallen</span><span>${ampDot('yellow')} alles dazwischen</span></div></div>`;
   // 2 Breite
-  const cBreite=b?`<div class="ckc"><h3>Markt-Breite <span class="mu">Minervini</span></h3>
+  const cBreite=b?`<div class="ckc"><h3>Markt-Breite <span class="mu">Minervini</span>${ckQ('breite')}</h3>${ckH('breite')}
     <div class="big">${b.best_now} <span style="font-size:.9rem;color:${(b.best_chg5??0)>=0?'var(--up)':'var(--down)'}">${sg(b.best_chg5)} Woche</span></div>
     <div class="mu" style="margin:4px 0 8px">Beste der Besten · Trend-Template klassisch: ${b.tt_now} (${sg(b.tt_chg5)} Woche)</div>
     <div style="margin:6px 0 4px;font-size:.8rem"><b>Neu dabei</b> (${(b.best_new||[]).length})</div>${symBtns('new',b.best_new||[])}
@@ -1008,9 +1020,9 @@ async function renderCockpit(){
   let cSek='',cInd='';
   if(G&&!G.error){
     const sec=(G.sectors||[]).filter(x=>x.rank!=null).sort((a,b)=>a.rank-b.rank).slice(0,3);
-    cSek=`<div class="ckc"><h3>Top 3 Sektoren <span class="mu">Rang aus 1W + 1M</span></h3>${sec.map((x,i)=>`<div class="ckr click" data-sec="${encodeURIComponent(x.sector)}"><b>${i+1}</b><span class="nm">${x.sector}</span><span class="${x.p1w>=0?'pos':'neg'}">${pct(x.p1w,1)}</span><span class="n">1M ${pct(x.p1m,1)}</span></div>`).join('')}</div>`;
+    cSek=`<div class="ckc"><h3>Top 3 Sektoren <span class="mu">Rang aus 1W + 1M</span>${ckQ('sek')}</h3>${ckH('sek')}${sec.map((x,i)=>`<div class="ckr click" data-sec="${encodeURIComponent(x.sector)}"><b>${i+1}</b><span class="nm">${x.sector}</span><span class="${x.p1w>=0?'pos':'neg'}">${pct(x.p1w,1)}</span><span class="n">1M ${pct(x.p1m,1)}</span></div>`).join('')}</div>`;
     const ind=(G.industries||[]).filter(x=>x.rank!=null).sort((a,b)=>a.rank-b.rank).slice(0,5);
-    cInd=`<div class="ckc"><h3>Top 5 Branchen <span class="mu">Δ = Plätze ggü. Vorwoche</span></h3>${ind.map(x=>`<div class="ckr click" data-ind="${encodeURIComponent(x.industry)}" data-isec="${encodeURIComponent(x.sector||'')}"><b>${x.rank}</b><span class="nm" title="${x.industry}">${x.industry}</span><span>${dchg(x.chg_5)}</span><span class="n">${x.n} Akt.</span></div>`).join('')}</div>`;
+    cInd=`<div class="ckc"><h3>Top 5 Branchen <span class="mu">▲ = Plätze gewonnen in 1 Woche</span>${ckQ('ind')}</h3>${ckH('ind')}${ind.map(x=>`<div class="ckr click" data-ind="${encodeURIComponent(x.industry)}" data-isec="${encodeURIComponent(x.sector||'')}"><b>${x.rank}</b><span class="nm" title="${x.industry}">${x.industry}</span><span>${dchg(x.chg_5)}</span><span class="n">${x.n} Akt.</span></div>`).join('')}</div>`;
   }
   // 3b Aufsteiger der Woche: Branchen + Themen mit den meisten gewonnenen Plätzen (nicht schon in den Top 5)
   let cUp='';{
@@ -1019,20 +1031,20 @@ async function renderCockpit(){
       ui=all.filter(x=>x.rank>5&&x.rank<=lim&&(x.chg_5??0)>0&&(x.n??0)>=3).sort((a,b)=>b.chg_5-a.chg_5).slice(0,3);}
     if(T&&T.themes?.length){const tl=Math.ceil(T.themes.length/2);
       ut=T.themes.filter(t=>t.rank!=null&&t.rank>5&&t.rank<=tl&&(t.chg_5??0)>0).sort((a,b)=>b.chg_5-a.chg_5).slice(0,3);}
-    if(ui.length||ut.length||G||T)cUp=`<div class="ckc"><h3>Aufsteiger der Woche <span class="mu">meiste Plätze gewonnen, noch nicht in den Top 5</span></h3>
+    if(ui.length||ut.length||G||T)cUp=`<div class="ckc"><h3>Aufsteiger der Woche <span class="mu">meiste Plätze gewonnen</span>${ckQ('up')}</h3>${ckH('up')}
       <div style="font-size:.8rem;margin:2px 0 4px"><b>Branchen</b></div>${ui.length?ui.map(x=>`<div class="ckr click" data-ind="${encodeURIComponent(x.industry)}" data-isec="${encodeURIComponent(x.sector||'')}"><b title="Rang heute">${x.rank}</b><span class="nm" title="${x.industry}">${x.industry}</span><span>${dchg(x.chg_5)}</span><span class="n">${x.n} Akt.</span></div>`).join(''):'<div class="mu" style="font-size:.78rem">keine</div>'}
       <div style="font-size:.8rem;margin:10px 0 4px"><b>Themen</b></div>${ut.length?ut.map(t=>`<div class="ckr click" data-th="${t.key}"><b title="Rang heute">${t.rank}</b><span class="nm">${t.name}</span><span>${dchg(t.chg_5)}</span><span class="n">1W ${pct(t.w1,1)}</span></div>`).join(''):'<div class="mu" style="font-size:.78rem">keine</div>'}
-      <div class="mu" style="font-size:.72rem;margin-top:8px">Hier zeigt sich Rotation, bevor sie oben ankommt. Zahl links = Rang heute.</div></div>`;
+</div>`;
   }
   // 4 Themen
   let cTh='',cLead='';
   if(T&&T.themes?.length){
     const tw=T.themes.slice().sort((a,b)=>(b.w1??-999)-(a.w1??-999)).slice(0,5),tm=T.themes.slice().sort((a,b)=>(b.m1??-999)-(a.m1??-999)).slice(0,5);
-    const row=(t,k)=>`<div class="ckr click" data-th="${t.key}"><span class="${t.hot5>=3?'pos':'fa'}" title="Tage in den Top 5 (letzte 5)">${t.hot5||''}</span><span class="nm">${t.name}</span><span class="${(t[k]??0)>=0?'pos':'neg'}">${pct(t[k],1)}</span><span class="n">${t.up}/${t.n} ↑</span></div>`;
-    cTh=`<div class="ckc"><h3>Top 5 Themen <span class="mu">1 Woche</span></h3>${tw.map(t=>row(t,'w1')).join('')}
+    const row=(t,k)=>`<div class="ckr click" data-th="${t.key}" style="grid-template-columns:44px minmax(0,1fr) auto auto"><span class="${t.hot5>=3?'pos':'fa'}" title="An ${t.hot5||0} der letzten 5 Tage unter den Top 5" style="font-size:.72rem;white-space:nowrap">${t.hot5?'🔥'+t.hot5+'/5':''}</span><span class="nm">${t.name}</span><span class="${(t[k]??0)>=0?'pos':'neg'}">${pct(t[k],1)}</span><span class="n">${t.up}/${t.n} ↑</span></div>`;
+    cTh=`<div class="ckc"><h3>Top 5 Themen <span class="mu">1 Woche</span>${ckQ('th')}</h3>${ckH('th')}${tw.map(t=>row(t,'w1')).join('')}
       <h3 style="margin-top:10px">Top 5 Themen <span class="mu">1 Monat</span></h3>${tm.map(t=>row(t,'m1')).join('')}</div>`;
     const ld=ckLeaders(T,'m1'),mega=(T.mega||[]).map(x=>x.symbol);
-    cLead=`<div class="ckc"><h3>Market Leadership <span class="mu">Anführer der Top-5-Themen (1M)</span></h3>${symBtns('lead',ld.map(x=>x.symbol))}
+    cLead=`<div class="ckc"><h3>Market Leadership <span class="mu">Anführer der Top-5-Themen (1M)</span>${ckQ('lead')}</h3>${ckH('lead')}${symBtns('lead',ld.map(x=>x.symbol))}
       <div style="margin:8px 0 4px;font-size:.8rem"><b>Mega Caps</b></div>${symBtns('mega',mega)}</div>`;
   }
   // 5 Wochenverlauf aus den Tagesberichten
@@ -1040,7 +1052,7 @@ async function renderCockpit(){
   let cHist='';
   if(reps.length){
     const thC=ckCount(reps,r=>r.themes_w1).slice(0,5),inC=ckCount(reps,r=>(r.industries||[]).map(x=>x.name)).slice(0,5);
-    cHist=`<div class="ckc" style="grid-column:1/-1"><h3>Verlauf der letzten ${reps.length} Handelstage <span class="mu">ein Bericht pro Scan-Tag</span></h3>
+    cHist=`<div class="ckc" style="grid-column:1/-1"><h3>Verlauf der letzten ${reps.length} Handelstage <span class="mu">ein Bericht pro Scan-Tag</span>${ckQ('hist')}</h3>${ckH('hist')}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
       <div style="overflow-x:auto"><table class="ckhist"><thead><tr><th>Tag</th><th>Ampel</th><th>Beste</th><th>Top-Themen (1W)</th><th>Top-Branchen</th></tr></thead><tbody>
       ${reps.slice().reverse().map(r=>`<tr><td>${dmy(r.date)}</td><td>${ampDot(r.ampel)}</td><td>${r.best??'–'}</td><td>${(r.themes_w1||[]).slice(0,3).join(', ')}</td><td>${(r.industries||[]).slice(0,3).map(x=>x.name).join(', ')}</td></tr>`).join('')}</tbody></table></div>
@@ -1051,6 +1063,7 @@ async function renderCockpit(){
     <div class="ckg">${cMarkt}${cBreite}${cSek}${cInd}${cUp}${cTh}${cLead}${cHist}</div>`;
   SHOWN=[];
   $('#counts').textContent='';
+  wrap.querySelectorAll('.ckq').forEach(x=>x.onclick=e=>{e.stopPropagation();const h=x.closest('.ckc').querySelector(`.ckhelp[data-h="${x.dataset.q}"]`);if(h){h.hidden=!h.hidden;x.classList.toggle('on',!h.hidden);}});
   wrap.querySelectorAll('button[data-ck]').forEach(x=>x.onclick=()=>{SHOWN=lists[x.dataset.ck].slice();$('#counts').textContent=`${SHOWN.length} Aktien · ↑/↓ blättern`;open(x.dataset.s);});
   wrap.querySelectorAll('[data-th]').forEach(x=>x.onclick=()=>{TTSEL=x.dataset.th;VIEW='tt';try{localStorage.setItem('qm_view',VIEW);}catch(e){}tabs();render();});
   wrap.querySelectorAll('[data-sec]').forEach(x=>x.onclick=()=>{GPATH={sector:decodeURIComponent(x.dataset.sec),industry:null,all:false};savePath();VIEW='sek';try{localStorage.setItem('qm_view',VIEW);}catch(e){}tabs();render();});

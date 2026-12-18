@@ -5,6 +5,8 @@
 - Maus über die Ampel oben zeigt dieselbe Erklärung, Klick öffnet das Markt-Cockpit.
 - Index-Tabelle im Cockpit zeigt jetzt „über/unter EMA 20“, passend zur Ampel.
 - Neue Cockpit-Karte „Aufsteiger der Woche“: die 3 Branchen und 3 Themen, die in 5 Tagen die meisten Rang-Plätze gewonnen haben und noch nicht in den Top 5 sind. So sieht man Rotation früh. Themen haben dafür jetzt einen Rang (1W + 1M, wie Branchen).
+- Jede Cockpit-Karte hat oben rechts ein „?“. Klick blendet eine kurze Erklärung ein, was die Zahlen bedeuten.
+- Top 5 Themen: Die Zahl links heißt jetzt „🔥 3/5“ (an 3 der letzten 5 Tage unter den Top 5) und sieht nicht mehr wie ein Rang aus.
 
 ## 2026.12.17.1
 - Neuer erster Tab „◆ Markt-Cockpit“: Ampel, Markt-Breite, Top 3 Sektoren, Top 5 Branchen (mit Rang-Veränderung), Top 5 Themen (1 Woche und 1 Monat), Market Leadership, Neu dabei / Rausgefallen in „Beste der Besten“. Klick führt jeweils zu den Details.
