@@ -201,6 +201,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .thsw button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .ckg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;padding:10px 12px}
 .ckc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.ckwhy{font-size:.8rem;line-height:1.45;margin:0 0 10px;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.08)}.ckwhy .hint{margin-top:4px;opacity:.75}.cklg{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:.72rem;opacity:.7}.cklg span{display:flex;gap:6px;align-items:center}
 .ckc h3{margin:0 0 8px;font-size:.86rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .ckc h3 .mu{font-weight:400;font-size:.74rem}
 .ckc .big{font-size:1.7rem;font-weight:700;line-height:1.1}
@@ -334,7 +335,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <body>
 <header>
   <h1>QM <span>Screener</span></h1>
-  <div class="amp" id="amp"><i class="dot"></i><span>Markt: –</span></div>
+  <div class="amp" id="amp" style="cursor:pointer"><i class="dot"></i><span>Markt: –</span></div>
   <button type="button" class="amp brdb" id="brd" style="display:none;border:0;cursor:pointer" title="Markt-Breite nach Minervini, Klick = Verlauf"></button>
   <div class="meta" id="meta">kein Scan</div>
   <div class="rules" id="rules"></div>
@@ -685,7 +686,7 @@ async function poll(){
       try{const st=await (await fetch('/api/settings')).json();ST=st;SET=st;$('#rules').textContent='Regeln: '+ruleLabel();renderFbar();}catch(e){}}
     const m=r.market||{},lbl={green:'grün',yellow:'gelb',red:'rot'}[m.state]||'–';
     $('#amp').innerHTML=`<i class="dot ${m.state}"></i><span>Markt (QQQ): ${lbl}</span>`;
-    $('#amp').title=m.ema10?`EMA10 ${m.ema10} ${m.ema10_rising?'↑':'↓'} · EMA20 ${m.ema20} ${m.ema20_rising?'↑':'↓'}`:'';
+    {const w=ampWhy(m);$('#amp').title=m.ema10?`${lbl[0].toUpperCase()+lbl.slice(1)}: ${w.why} ${w.todo} ${w.hint}\n\nRegeln (QQQ, Tagesschluss):\nGrün = 10er über 20er, beide steigen\nRot = 10er unter 20er, beide fallen\nGelb = alles dazwischen\n\nKlick öffnet das Markt-Cockpit.`:'';}
     $('#meta').textContent=`Kurse bis ${r.last_date} · gescannt ${s.scanned_at||''}`;
     renderBreadth(r.breadth);
     $('#notes').textContent=(r.notes||[]).join(' · ');
@@ -955,6 +956,22 @@ async function loadReports(){
   return REPS;
 }
 const dmy=d=>(d||'').split('-').reverse().slice(0,2).join('.');
+function ampWhy(m){
+  if(!m||m.ema10==null)return {why:'',todo:'',hint:''};
+  const n=v=>Number(v).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const e10=`10er (${n(m.ema10)})`,e20=`20er (${n(m.ema20)})`,above=m.ema10>m.ema20;
+  const r10=m.ema10_rising,r20=m.ema20_rising,fall=[!r10&&'10er',!r20&&'20er'].filter(Boolean);
+  let why,todo,hint;
+  if(m.state==='green'){why=`${e10} liegt über dem ${e20}, beide steigen.`;todo='';hint='Rückenwind: volles Risiko erlaubt.';}
+  else if(m.state==='red'){why=`${e10} liegt unter dem ${e20}, beide fallen.`;todo='Gelb wird es, sobald einer der beiden wieder steigt.';hint='Gegenwind: keine neuen Käufe bzw. nur sehr klein.';}
+  else{
+    why=above?`${e10} liegt über dem ${e20}, aber ${fall.length===2?'beide fallen':'der '+fall[0]+' fällt noch'}.`
+             :`${e10} liegt noch unter dem ${e20}, ${r10&&r20?'aber beide steigen':(r10||r20)?'aber der '+(r10?'10er':'20er')+' steigt':'beide fallen'}.`;
+    todo=above?`Grün wird es, wenn ${fall.length===2?'beide':'auch der '+fall[0]} wieder steigen.`:'Grün wird es, wenn der 10er über den 20er geht und beide steigen.';
+    hint='Übergang: vorsichtig, kleinere Positionen.';}
+  return {why,todo,hint};
+}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#amp')){VIEW='ck';try{localStorage.setItem('qm_view',VIEW);}catch(_){}tabs();render();}});
 const ampDot=st=>`<i class="dot ${st||''}" style="display:inline-block;width:9px;height:9px;border-radius:50%"></i>`;
 function ckLeaders(T,per){
   if(!T?.themes)return [];
@@ -975,8 +992,10 @@ async function renderCockpit(){
   // 1 Markt
   const mk=(G&&!G.error?G.market:[])||[];
   const cMarkt=`<div class="ckc"><h3>Markt <span class="mu">Stand ${dmy(RESULT.last_date)}</span></h3>
-    <div class="big">${ampDot(m.state)} ${lbl}</div><div class="mu" style="margin:4px 0 8px">Ampel QQQ · EMA10 ${m.ema10_rising?'↑':'↓'} · EMA20 ${m.ema20_rising?'↑':'↓'}</div>
-    ${mk.map(x=>`<div class="ckr"><span></span><span class="nm">${x.name}</span><span class="${x.p1w>=0?'pos':'neg'}">${pct(x.p1w,1)}</span><span class="n">${x.ema21?'über':'unter'} EMA 21</span></div>`).join('')}</div>`;
+    <div class="big">${ampDot(m.state)} ${lbl}</div><div class="mu" style="margin:4px 0 6px">Ampel QQQ · EMA10 ${m.ema10_rising?'↑':'↓'} · EMA20 ${m.ema20_rising?'↑':'↓'}</div>
+    ${(()=>{const w=ampWhy(m);return w.why?`<div class="ckwhy"><b>Warum ${lbl}:</b> ${w.why}${w.todo?`<br><b>${w.todo.split(',')[0]}</b>${w.todo.slice(w.todo.indexOf(','))}`:''}<div class="hint">${w.hint}</div></div>`:'';})()}
+    ${mk.map(x=>`<div class="ckr"><span></span><span class="nm">${x.name}</span><span class="${x.p1w>=0?'pos':'neg'}">${pct(x.p1w,1)}</span><span class="n">${(x.ema20??x.ema21)?'über':'unter'} EMA 20</span></div>`).join('')}
+    <div class="cklg"><span>${ampDot('green')} 10er über 20er, beide steigen</span><span>${ampDot('red')} 10er unter 20er, beide fallen</span><span>${ampDot('yellow')} alles dazwischen</span></div></div>`;
   // 2 Breite
   const cBreite=b?`<div class="ckc"><h3>Markt-Breite <span class="mu">Minervini</span></h3>
     <div class="big">${b.best_now} <span style="font-size:.9rem;color:${(b.best_chg5??0)>=0?'var(--up)':'var(--down)'}">${sg(b.best_chg5)} Woche</span></div>

@@ -213,11 +213,12 @@ def market_cards(df: pd.DataFrame, symbols=("QQQ", "SPY", "DIA", "IWM")) -> list
         c = g["close"].reset_index(drop=True)
         last = c.iloc[-1]
         e21 = c.ewm(span=21, adjust=False).mean().iloc[-1]
+        e20 = c.ewm(span=20, adjust=False).mean().iloc[-1]
         s50 = c.iloc[-50:].mean()
         s200 = c.iloc[-200:].mean() if len(c) >= 200 else np.nan
         out.append({"symbol": s, "name": names.get(s, s), "close": round(float(last), 2),
                     "p1w": round(float((last / c.iloc[-6] - 1) * 100), 2),
                     "p1m": round(float((last / c.iloc[-22] - 1) * 100), 2),
-                    "ema21": bool(last > e21), "sma50": bool(last > s50),
+                    "ema21": bool(last > e21), "ema20": bool(last > e20), "sma50": bool(last > s50),
                     "sma200": bool(last > s200) if pd.notna(s200) else None})
     return out

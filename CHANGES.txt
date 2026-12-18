@@ -1,5 +1,10 @@
 # Was ist neu? (neueste Version oben)
 
+## 2026.12.18
+- Marktampel erklärt sich selbst: Im Cockpit steht unter der Ampel, warum sie grün, gelb oder rot ist (mit den Werten von 10er und 20er) und was fehlt, damit sie umspringt. Darunter die drei Regeln als Legende.
+- Maus über die Ampel oben zeigt dieselbe Erklärung, Klick öffnet das Markt-Cockpit.
+- Index-Tabelle im Cockpit zeigt jetzt „über/unter EMA 20“, passend zur Ampel.
+
 ## 2026.12.17.1
 - Neuer erster Tab „◆ Markt-Cockpit“: Ampel, Markt-Breite, Top 3 Sektoren, Top 5 Branchen (mit Rang-Veränderung), Top 5 Themen (1 Woche und 1 Monat), Market Leadership, Neu dabei / Rausgefallen in „Beste der Besten“. Klick führt jeweils zu den Details.
 - Tagesbericht: Nach jedem Scan wird ein kurzer Bericht gespeichert (data/marktbericht). Das Cockpit zeigt daraus den Verlauf der letzten 7 Handelstage und die „Dauerbrenner“ unter Themen und Branchen.
