@@ -211,8 +211,11 @@ def _job(download: bool, scan: bool = True):
             STATE["groups"] = None
             if not STATE["demo"]:
                 res["notes"].append("Sektoren/Branchen nicht geladen (Nasdaq nicht erreichbar und kein SEC_USER_AGENT).")
+        res["partial_day"] = _partial_day(DF["df"])
+        if res["partial_day"]:
+            res["notes"].append("Enthält den laufenden Handelstag: Zahlen ändern sich noch, Tagesbericht wird nicht gespeichert.")
         try:
-            if not STATE["demo"] and not getattr(p, "gap_short", False):
+            if not STATE["demo"] and not getattr(p, "gap_short", False) and not res["partial_day"]:
                 RP.save(os.path.join(HERE, "data", "marktbericht"), RP.make(res, STATE.get("groups"), STATE.get("tracker")))
         except Exception:
             traceback.print_exc()
@@ -725,6 +728,28 @@ def index():
                             f"<p>Lege die Datei <b>index.html</b> (genau dieser Name) in den Ordner <b>static</b> "
                             f"neben app.py und lade die Seite neu.</p>", status_code=500)
     return FileResponse(page, headers={"Cache-Control": "no-store"})
+
+
+def _partial_day(df) -> bool:
+    """True, wenn der letzte Tag in den Daten der heutige New-York-Tag ist und noch nicht abgeschlossen war
+    (jetzt vor 16:15 New York oder die Kursdatei wurde vor 16:15 geschrieben)."""
+    try:
+        if STATE.get("demo") or df is None or not len(df):
+            return False
+        ny = pd.Timestamp.now(tz="America/New_York")
+        today = ny.tz_localize(None).normalize()
+        if df["date"].max() < today:
+            return False
+        close = today + pd.Timedelta(hours=16, minutes=15)
+        if ny.tz_localize(None) < close:
+            return True
+        f = os.path.join(HERE, "data", "daily.parquet")
+        if os.path.exists(f):
+            wrote = pd.Timestamp(os.path.getmtime(f), unit="s", tz="UTC").tz_convert("America/New_York").tz_localize(None)
+            return wrote < close
+        return False
+    except Exception:
+        return False
 
 
 def stop_old_screeners(port: int = 8765, verbose: bool = True) -> int:

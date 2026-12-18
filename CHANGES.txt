@@ -8,6 +8,7 @@
 - Jede Cockpit-Karte hat oben rechts ein „?“. Klick blendet eine kurze Erklärung ein, was die Zahlen bedeuten.
 - Top 5 Themen: Die Zahl links heißt jetzt „🔥 3/5“ (an 3 der letzten 5 Tage unter den Top 5) und sieht nicht mehr wie ein Rang aus.
 - Top 5 Themen (1 Monat): eigene Flamme in Wochen, „🔥 3/4“ = in 3 der letzten 4 Wochen unter den Top 5 Themen der Woche. Zeigt, ob ein Thema den ganzen Monat getragen hat oder nur eine starke Woche hatte.
+- Enthalten die Daten den laufenden Handelstag (z. B. nach einem Scan mit „laufende Tageskerze mitnehmen“), zeigt das Cockpit oben einen gelben Hinweis und es wird kein Tagesbericht gespeichert. So landen keine halben Tage im Verlauf.
 
 ## 2026.12.17.1
 - Neuer erster Tab „◆ Markt-Cockpit“: Ampel, Markt-Breite, Top 3 Sektoren, Top 5 Branchen (mit Rang-Veränderung), Top 5 Themen (1 Woche und 1 Monat), Market Leadership, Neu dabei / Rausgefallen in „Beste der Besten“. Klick führt jeweils zu den Details.
