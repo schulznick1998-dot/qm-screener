@@ -976,7 +976,7 @@ function ampWhy(m){
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#amp')){VIEW='ck';try{localStorage.setItem('qm_view',VIEW);}catch(_){}tabs();render();}});
 const CKHELP={
  markt:'<b>1W</b> = Performance der letzten 5 Handelstage. <b>über/unter EMA 20</b> = Schlusskurs über oder unter dem 20er.',
- breite:'<b>Große Zahl</b> = Aktien, die heute alle Regeln von „Beste der Besten“ erfüllen (Trend-Template, RS ≥ 95, max. 10 % unter dem 52W-Hoch, ADR ≥ 3,5 %, ≥ 20 Mio. $ Volumen). <b>Farbige Zahl</b> = Veränderung zur Vorwoche. Steigt sie, wird der Markt unter der Haube gesünder, oft bevor die Indizes es zeigen.<br><b>Trend-Template klassisch</b> = lockerere Version (RS ≥ 70, max. 25 % unter Hoch).<br><b>Neu dabei / Rausgefallen</b> = seit dem Vortag. <b>★</b> = steht auf deiner Fokusliste.',
+ breite:'<b>Große Zahl</b> = Aktien, die heute alle Regeln von „Beste der Besten“ erfüllen (Trend-Template, RS ≥ 95, max. 10 % unter dem 52W-Hoch, ADR ≥ 3,5 %, ≥ 20 Mio. $ Volumen). <b>Farbige Zahlen</b> = Veränderung seit gestern und zur Vorwoche (vor 5 Handelstagen). „Neu dabei“ und „Rausgefallen“ gehören zur Zahl seit gestern. Steigt sie, wird der Markt unter der Haube gesünder, oft bevor die Indizes es zeigen.<br><b>Trend-Template klassisch</b> = lockerere Version (RS ≥ 70, max. 25 % unter Hoch).<br><b>Neu dabei / Rausgefallen</b> = seit dem Vortag. <b>★</b> = steht auf deiner Fokusliste.',
  sek:'<b>Platz</b> aus 1-Wochen- und 1-Monats-Performance zusammen. <b>Erste %-Zahl</b> = 1 Woche, <b>1M</b> = 1 Monat. Klick öffnet den Sektor.',
  ind:'<b>Links</b> = Platz heute. <b>▲ / ▼</b> = Plätze gewonnen oder verloren gegenüber vor 5 Handelstagen (▲ 61 = vor einer Woche 61 Plätze weiter hinten). <b>Akt.</b> = Aktien in der Branche. Klick öffnet die Branche.',
  up:'Branchen und Themen, die in 5 Handelstagen die meisten Plätze gewonnen haben, aber noch nicht in den Top 5 sind. So siehst du Rotation, bevor sie oben ankommt.<br><b>Links</b> = Platz heute. <b>▲</b> = gewonnene Plätze (▲ 24 = vor einer Woche 24 Plätze weiter hinten). Rechts Aktienzahl bzw. Wochen-Performance.',
@@ -1011,8 +1011,8 @@ async function renderCockpit(){
     <div class="cklg"><span>${ampDot('green')} 10er über 20er, beide steigen</span><span>${ampDot('red')} 10er unter 20er, beide fallen</span><span>${ampDot('yellow')} alles dazwischen</span></div></div>`;
   // 2 Breite
   const cBreite=b?`<div class="ckc"><h3>Markt-Breite <span class="mu">Minervini</span>${ckQ('breite')}</h3>${ckH('breite')}
-    <div class="big">${b.best_now} <span style="font-size:.9rem;color:${(b.best_chg5??0)>=0?'var(--up)':'var(--down)'}">${sg(b.best_chg5)} Woche</span></div>
-    <div class="mu" style="margin:4px 0 8px">Beste der Besten · Trend-Template klassisch: ${b.tt_now} (${sg(b.tt_chg5)} Woche)</div>
+    <div class="big">${b.best_now} ${(()=>{const a=b.best||[],d1=a.length>1?b.best_now-a[a.length-2]:null,col=v=>(v??0)>=0?'var(--up)':'var(--down)';return `<span style="font-size:.9rem;color:${col(d1)}">${d1==null?'':sg(d1)+' seit gestern'}</span><span class="mu" style="font-size:.9rem"> · </span><span style="font-size:.9rem;color:${col(b.best_chg5)}">${sg(b.best_chg5)} zur Vorwoche</span>`;})()}</div>
+    <div class="mu" style="margin:4px 0 8px">Beste der Besten · Trend-Template klassisch: ${b.tt_now} (${sg(b.tt_chg5)} zur Vorwoche)</div>
     <div style="margin:6px 0 4px;font-size:.8rem"><b>Neu dabei</b> (${(b.best_new||[]).length})</div>${symBtns('new',b.best_new||[])}
     <div style="margin:8px 0 4px;font-size:.8rem"><b>Rausgefallen</b> (${(b.best_out||[]).length})</div>${symBtns('out',b.best_out||[])}
     <div style="margin-top:8px"><a href="#" id="ckBrd">Verlauf ansehen</a> · <a href="#" id="ckBest">Scan öffnen</a></div></div>`
@@ -1082,7 +1082,7 @@ function renderBreadth(b){
   if(!BRD){el.style.display='none';return;}
   const c=BRD.best_chg5;
   el.style.display='';
-  el.innerHTML=`<span>Beste der Besten: <b>${BRD.best_now}</b>${c==null?'':` <span style="color:${c>=0?'var(--up)':'var(--down)'}">(${sg(c)} Woche)</span>`}</span>`;
+  el.innerHTML=`<span>Beste der Besten: <b>${BRD.best_now}</b>${c==null?'':` <span style="color:${c>=0?'var(--up)':'var(--down)'}">(${(()=>{const a=BRD.best||[];return a.length>1?sg(BRD.best_now-a[a.length-2])+' seit gestern · ':''})()}${sg(c)} Woche)</span>`}</span>`;
 }
 function brdChart(vals,dates,color,title){
   const W=640,H=170,pl=36,pr=10,pt=12,pb=22,n=vals.length,mx=Math.max(...vals,1),mn=Math.min(...vals,0);

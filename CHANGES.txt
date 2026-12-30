@@ -1,5 +1,8 @@
 # Was ist neu? (neueste Version oben)
 
+## 2026.12.30
+- Markt-Breite zeigt jetzt zwei Veränderungen: „seit gestern“ und „zur Vorwoche“. „Neu dabei“ und „Rausgefallen“ passen zur Zahl seit gestern (Beispiel: 59 gestern + 6 neu − 1 raus = 64, +5 seit gestern). Vorher stand nur die Wochen-Veränderung da, das war missverständlich.
+
 ## 2026.12.18
 - Marktampel erklärt sich selbst: Im Cockpit steht unter der Ampel, warum sie grün, gelb oder rot ist (mit den Werten von 10er und 20er) und was fehlt, damit sie umspringt. Darunter die drei Regeln als Legende.
 - Maus über die Ampel oben zeigt dieselbe Erklärung, Klick öffnet das Markt-Cockpit.
